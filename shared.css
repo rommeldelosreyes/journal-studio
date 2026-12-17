@@ -309,10 +309,8 @@ body {
   flex-shrink: 0;
 }
 
-@media (max-width: 859px) {
-  .guide-card.mobile-collapsed {
-    display: none;
-  }
+.guide-card.mobile-collapsed {
+  display: none;
 }
 
 .guide-header {
