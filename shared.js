@@ -1,455 +1,226 @@
-/* ==========================================================================
-   JOURNAL STUDIO - SHARED A5 PRINT & MOBILE UI STYLESHEET
-   Physical A5 Dimensions: 148mm x 210mm
-   Asymmetric Hole-Punch Gutters: 8mm Outer / 13.5mm Inner
-   ========================================================================== */
+/**
+ * JOURNAL STUDIO - SHARED ENGINE
+ * Handles Vibe persistence, Google Font preloading before print,
+ * Brother DCP-T730DW tray guide sync, and mobile A5 scaling.
+ */
+(function () {
+  const PREFS_KEY = "journal_studio_vibe_prefs_v1";
+  const vibes = window.BUJO_VIBES;
 
-@page {
-  size: 148mm 210mm;
-  margin: 0;
-}
-
-:root {
-  /* Default Theme Tokens (Overridden dynamically by shared.js) */
-  --primary-ink: #111827;
-  --accent-ink: #4b5563;
-  --tint-bg: #f3f4f6;
-  --header-bg: #e5e7eb;
-  --rule-line: #d1d5db;
-
-  /* Default Font Tokens */
-  --header-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --body-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --header-weight: 800;
-  --header-transform: uppercase;
-  --header-spacing: 1px;
-}
-
-* {
-  box-sizing: border-box;
-  -webkit-print-color-adjust: exact !important;
-  print-color-adjust: exact !important;
-}
-
-body {
-  margin: 0;
-  padding: 0;
-  background-color: #1e2028;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  color: #f3f4f6;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-/* --- MOBILE-FIRST TOP NAVIGATION & VIBE BAR --- */
-.studio-topbar {
-  width: 100%;
-  max-width: 960px;
-  background: #ffffff;
-  color: #111827;
-  padding: 10px 14px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  z-index: 20;
-}
-
-@media (min-width: 768px) {
-  .studio-topbar {
-    margin: 12px auto 8px auto;
-    border-radius: 10px;
-    padding: 12px 18px;
-  }
-}
-
-.topbar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.home-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 700;
-  color: #374151;
-  background: #f3f4f6;
-  border: 1px solid #d1d5db;
-  padding: 5px 10px;
-  border-radius: 6px;
-}
-
-.home-link:hover {
-  background: #e5e7eb;
-}
-
-.template-badge {
-  font-size: 13px;
-  font-weight: 800;
-  color: #111827;
-  letter-spacing: 0.2px;
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.tray-toggle-btn {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 6px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.print-btn {
-  background: #111827;
-  color: #ffffff;
-  border: none;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 7px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.print-btn:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-/* Vibe Controls Grid (2x2 on Phone, 1x4 on Desktop) */
-.vibe-controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-@media (min-width: 768px) {
-  .vibe-controls {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.vibe-field {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.vibe-field label {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: #6b7280;
-}
-
-.vibe-field select {
-  width: 100%;
-  padding: 6px 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #111827;
-  background-color: #f9fafb;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-/* Optional Template-Specific Sub-Bar */
-.template-subbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding-top: 6px;
-  border-top: 1px solid #e5e7eb;
-}
-
-/* --- WORKSPACE & RESPONSIVE MOBILE SCALER --- */
-.workspace {
-  width: 100%;
-  max-width: 1020px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 8px 28px 8px;
-}
-
-@media (min-width: 860px) {
-  .workspace {
-    flex-direction: row;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 24px;
-  }
-}
-
-/* Wrapper gets dynamically sized by shared.js so mobile has zero dead whitespace */
-.preview-viewport {
-  position: relative;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.preview-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 148mm;
-  height: 210mm;
-  transform-origin: top left;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-  background-color: #ffffff;
-}
-
-/* --- PHYSICAL A5 SHEET CONTAINER --- */
-.sheet {
-  width: 148mm;
-  height: 210mm;
-  background-color: #ffffff;
-  color: var(--primary-ink);
-  font-family: var(--body-font);
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  overflow: hidden;
-}
-
-/* Left Page: 8mm Left Outer, 13.5mm Right Inner (Binder Holes) */
-.sheet.layout-left {
-  padding: 10mm 13.5mm 9mm 8mm;
-}
-
-/* Right Page: 13.5mm Left Inner (Binder Holes), 8mm Right Outer */
-.sheet.layout-right {
-  padding: 10mm 8mm 9mm 13.5mm;
-}
-
-/* Shared Sheet Header */
-.sheet-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1.5pt solid var(--primary-ink);
-  padding-bottom: 1.8mm;
-  margin-bottom: 2.5mm;
-  gap: 2mm;
-}
-
-.sheet.layout-right .sheet-header {
-  flex-direction: row-reverse;
-}
-
-.sheet-title-group {
-  display: flex;
-  align-items: center;
-  gap: 2mm;
-}
-
-.sheet-title {
-  font-family: var(--header-font);
-  font-weight: var(--header-weight);
-  text-transform: var(--header-transform);
-  letter-spacing: var(--header-spacing);
-  font-size: 15pt;
-  line-height: 1.1;
-  color: var(--primary-ink);
-}
-
-.sheet-subtitle {
-  font-size: 8pt;
-  font-weight: 700;
-  color: var(--accent-ink);
-  letter-spacing: 0.3px;
-}
-
-.doodle-corner {
-  width: 7.5mm;
-  height: 7.5mm;
-  color: var(--accent-ink);
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.doodle-corner svg {
-  width: 100%;
-  height: 100%;
-}
-
-.doodle-corner:empty {
-  display: none;
-}
-
-/* --- BROTHER DCP-T730DW TRAY LOADING GUIDE --- */
-.guide-card {
-  width: 268px;
-  background: #16181f;
-  border-radius: 10px;
-  padding: 14px;
-  color: #e5e7eb;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-  border: 1px solid #323644;
-  flex-shrink: 0;
-}
-
-@media (max-width: 859px) {
-  .guide-card.mobile-collapsed {
-    display: none;
-  }
-}
-
-.guide-header {
-  font-size: 12px;
-  font-weight: 800;
-  color: #38bdf8;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 2px;
-}
-
-.guide-printer-model {
-  font-size: 10.5px;
-  color: #9ca3af;
-  margin-bottom: 10px;
-}
-
-.tray-box {
-  width: 100%;
-  height: 196px;
-  background: #0f172a;
-  border: 2px solid #334155;
-  border-radius: 8px;
-  position: relative;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.feed-direction {
-  color: #f87171;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  margin-bottom: 6px;
-}
-
-.paper-tray-graphic {
-  width: 100px;
-  height: 140px;
-  background: #ffffff;
-  border-radius: 2px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.65);
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tray-clip-left,
-.tray-clip-right {
-  position: absolute;
-  top: 52px;
-  width: 6px;
-  height: 32px;
-  background-color: #22c55e;
-  border-radius: 2px;
-}
-
-.tray-clip-left { left: 56px; }
-.tray-clip-right { right: 56px; }
-
-.punch-hole-column {
-  position: absolute;
-  top: 8px;
-  bottom: 8px;
-  width: 8px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.punch-hole-column.holes-left { left: 3px; }
-.punch-hole-column.holes-right { right: 3px; }
-
-.hole-dot {
-  width: 3.5px;
-  height: 3.5px;
-  border-radius: 50%;
-  background: #374151;
-}
-
-.paper-face-text {
-  color: #4b5563;
-  font-size: 9px;
-  font-weight: 700;
-  text-transform: uppercase;
-  text-align: center;
-  line-height: 1.25;
-}
-
-.instruction-steps {
-  margin-top: 10px;
-  font-size: 11px;
-  color: #d1d5db;
-  line-height: 1.45;
-}
-
-.instruction-steps strong {
-  color: #facc15;
-}
-
-/* --- PRINT MEDIA OVERRIDES (TRUE 148mm x 210mm WYSIWYG) --- */
-@media print {
-  body {
-    background: #ffffff !important;
-    display: block !important;
+  function loadPrefs() {
+    try {
+      return JSON.parse(localStorage.getItem(PREFS_KEY)) || {};
+    } catch {
+      return {};
+    }
   }
 
-  .studio-topbar,
-  .guide-card,
-  .no-print {
-    display: none !important;
+  function savePrefs(prefs) {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   }
 
-  .workspace,
-  .preview-viewport {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 148mm !important;
-    height: 210mm !important;
-    display: block !important;
-    overflow: visible !important;
+  function ensureGoogleFont(fontObj) {
+    if (!fontObj || !fontObj.googleUrl) return;
+    const linkId = `gf-${fontObj.id}`;
+    if (!document.getElementById(linkId)) {
+      const link = document.createElement("link");
+      link.id = linkId;
+      link.rel = "stylesheet";
+      link.href = fontObj.googleUrl;
+      document.head.appendChild(link);
+    }
   }
 
-  .preview-container {
-    position: static !important;
-    transform: none !important;
-    box-shadow: none !important;
-    width: 148mm !important;
-    height: 210mm !important;
+  function applyVibeTokens(fontId, paletteId, doodleId, pageSide) {
+    const fontObj = vibes.fonts.find((f) => f.id === fontId) || vibes.fonts[0];
+    const palObj = vibes.palettes.find((p) => p.id === paletteId) || vibes.palettes[0];
+    const doodleObj = vibes.doodles.find((d) => d.id === doodleId) || vibes.doodles[0];
+
+    ensureGoogleFont(fontObj);
+
+    const root = document.documentElement;
+    root.style.setProperty("--primary-ink", palObj.primaryInk);
+    root.style.setProperty("--accent-ink", palObj.accentInk);
+    root.style.setProperty("--tint-bg", palObj.tintBg);
+    root.style.setProperty("--header-bg", palObj.headerBg);
+    root.style.setProperty("--rule-line", palObj.ruleLine);
+
+    root.style.setProperty("--header-font", fontObj.headerFont);
+    root.style.setProperty("--body-font", fontObj.bodyFont);
+    root.style.setProperty("--header-weight", fontObj.headerWeight);
+    root.style.setProperty("--header-transform", fontObj.headerTransform);
+    root.style.setProperty("--header-spacing", fontObj.headerSpacing);
+
+    // Inject SVG Doodles into designated safe slots
+    document.querySelectorAll("[data-doodle-slot='corner']").forEach((el) => {
+      el.innerHTML = doodleObj.cornerSvg || "";
+    });
+    document.querySelectorAll("[data-doodle-slot='divider']").forEach((el) => {
+      el.innerHTML = doodleObj.dividerSvg || "";
+    });
+
+    // Update A5 Sheet Gutter Orientation (Left vs Right Page)
+    const sheet = document.getElementById("sheet");
+    if (sheet) {
+      sheet.classList.remove("layout-left", "layout-right");
+      sheet.classList.add(pageSide === "right" ? "layout-right" : "layout-left");
+    }
+
+    // Update Brother DCP-T730DW Tray Loading Guide
+    const visualHoles = document.getElementById("visual-holes");
+    const trayInstructions = document.getElementById("tray-instructions");
+    if (visualHoles && trayInstructions) {
+      if (pageSide === "right") {
+        visualHoles.className = "punch-hole-column holes-right";
+        trayInstructions.innerHTML = `
+          For <strong>Right Page (13.5mm Left Gutter)</strong>:<br>
+          1. Place A5 sheet <strong>Face-Down</strong>.<br>
+          2. Punched holes go on the <strong>RIGHT</strong> in tray.<br>
+          3. Top of page feeds in towards the back.
+        `;
+      } else {
+        visualHoles.className = "punch-hole-column holes-left";
+        trayInstructions.innerHTML = `
+          For <strong>Left Page (13.5mm Right Gutter)</strong>:<br>
+          1. Place A5 sheet <strong>Face-Down</strong>.<br>
+          2. Punched holes go on the <strong>LEFT</strong> in tray.<br>
+          3. Top of page feeds in towards the back.
+        `;
+      }
+    }
+
+    // Notify template page if it has custom listeners
+    window.dispatchEvent(
+      new CustomEvent("bujo:vibechange", {
+        detail: { font: fontObj, palette: palObj, doodle: doodleObj, pageSide }
+      })
+    );
   }
 
-  .sheet {
-    margin: 0 !important;
-    box-shadow: none !important;
+  // Mobile Auto-Scaler: Fits 148mm x 210mm preview cleanly on phones without horizontal scroll
+  function updatePreviewScale() {
+    const viewport = document.getElementById("preview-viewport");
+    const container = document.getElementById("preview-container");
+    if (!viewport || !container) return;
+
+    // Measure natural pixel dimensions of 148mm x 210mm
+    const naturalWidth = container.offsetWidth;
+    const naturalHeight = container.offsetHeight;
+    if (!naturalWidth || !naturalHeight) return;
+
+    const maxAvailableWidth = Math.min(window.innerWidth - 20, 520);
+    const scale = Math.min(0.88, maxAvailableWidth / naturalWidth);
+
+    container.style.transform = `scale(${scale})`;
+    viewport.style.width = `${Math.round(naturalWidth * scale)}px`;
+    viewport.style.height = `${Math.round(naturalHeight * scale)}px`;
   }
-}
+
+  function initStudioShell(options = {}) {
+    const prefs = loadPrefs();
+    const defaultSide = options.defaultSide || prefs.pageSide || "left";
+
+    const fontSelect = document.getElementById("font-select");
+    const paletteSelect = document.getElementById("palette-select");
+    const doodleSelect = document.getElementById("doodle-select");
+    const sideSelect = document.getElementById("side-select");
+    const printBtn = document.getElementById("print-btn");
+    const trayToggleBtn = document.getElementById("tray-toggle-btn");
+    const guideCard = document.getElementById("guide-card");
+
+    if (fontSelect) {
+      vibes.fonts.forEach((f) => {
+        const opt = document.createElement("option");
+        opt.value = f.id;
+        opt.textContent = f.label;
+        fontSelect.appendChild(opt);
+      });
+      fontSelect.value = prefs.fontId || vibes.fonts[1].id; // Default to Kawaii Cloud
+    }
+
+    if (paletteSelect) {
+      vibes.palettes.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.label;
+        paletteSelect.appendChild(opt);
+      });
+      paletteSelect.value = prefs.paletteId || vibes.palettes[1].id; // Default to Strawberry Milkshake
+    }
+
+    if (doodleSelect) {
+      vibes.doodles.forEach((d) => {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = d.label;
+        doodleSelect.appendChild(opt);
+      });
+      doodleSelect.value = prefs.doodleId || vibes.doodles[1].id; // Default to Stars & Sparkles
+    }
+
+    if (sideSelect) {
+      sideSelect.value = defaultSide;
+    }
+
+    function syncAll() {
+      const current = {
+        fontId: fontSelect ? fontSelect.value : vibes.fonts[0].id,
+        paletteId: paletteSelect ? paletteSelect.value : vibes.palettes[0].id,
+        doodleId: doodleSelect ? doodleSelect.value : vibes.doodles[0].id,
+        pageSide: sideSelect ? sideSelect.value : defaultSide
+      };
+      savePrefs(current);
+      applyVibeTokens(current.fontId, current.paletteId, current.doodleId, current.pageSide);
+    }
+
+    [fontSelect, paletteSelect, doodleSelect, sideSelect].forEach((el) => {
+      if (el) el.addEventListener("change", syncAll);
+    });
+
+    // Guarantee Google Fonts are loaded into memory before opening Print / AirPrint
+    if (printBtn) {
+      printBtn.addEventListener("click", async () => {
+        const originalText = printBtn.textContent;
+        printBtn.disabled = true;
+        printBtn.textContent = "Preparing...";
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+        } finally {
+          printBtn.disabled = false;
+          printBtn.textContent = originalText;
+          window.print();
+        }
+      });
+    }
+
+    if (trayToggleBtn && guideCard) {
+      const updateTrayLabel = () => {
+        trayToggleBtn.textContent = guideCard.classList.contains("mobile-collapsed")
+          ? "Tray Guide ▾"
+          : "Hide Guide ▴";
+      };
+
+      // Open by default on desktop, collapsed by default on mobile
+      if (window.innerWidth >= 860) {
+        guideCard.classList.remove("mobile-collapsed");
+      }
+      updateTrayLabel();
+
+      trayToggleBtn.addEventListener("click", () => {
+        guideCard.classList.toggle("mobile-collapsed");
+        updateTrayLabel();
+      });
+    }
+
+    syncAll();
+    updatePreviewScale();
+    window.addEventListener("resize", updatePreviewScale);
+  }
+
+  window.JournalStudio = {
+    init: initStudioShell,
+    refreshScale: updatePreviewScale
+  };
+})();
