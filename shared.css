@@ -201,13 +201,15 @@ body {
 
 /* Wrapper gets dynamically sized by shared.js so mobile has zero dead whitespace */
 .preview-viewport {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  position: relative;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .preview-container {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 148mm;
   height: 210mm;
   transform-origin: top left;
@@ -439,6 +441,7 @@ body {
   }
 
   .preview-container {
+    position: static !important;
     transform: none !important;
     box-shadow: none !important;
     width: 148mm !important;
