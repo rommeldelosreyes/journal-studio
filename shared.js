@@ -1,0 +1,216 @@
+/**
+ * JOURNAL STUDIO - SHARED ENGINE
+ * Handles Vibe persistence, Google Font preloading before print,
+ * Brother DCP-T730DW tray guide sync, and mobile A5 scaling.
+ */
+(function () {
+  const PREFS_KEY = "journal_studio_vibe_prefs_v1";
+  const vibes = window.BUJO_VIBES;
+
+  function loadPrefs() {
+    try {
+      return JSON.parse(localStorage.getItem(PREFS_KEY)) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function savePrefs(prefs) {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  }
+
+  function ensureGoogleFont(fontObj) {
+    if (!fontObj || !fontObj.googleUrl) return;
+    const linkId = `gf-${fontObj.id}`;
+    if (!document.getElementById(linkId)) {
+      const link = document.createElement("link");
+      link.id = linkId;
+      link.rel = "stylesheet";
+      link.href = fontObj.googleUrl;
+      document.head.appendChild(link);
+    }
+  }
+
+  function applyVibeTokens(fontId, paletteId, doodleId, pageSide) {
+    const fontObj = vibes.fonts.find((f) => f.id === fontId) || vibes.fonts[0];
+    const palObj = vibes.palettes.find((p) => p.id === paletteId) || vibes.palettes[0];
+    const doodleObj = vibes.doodles.find((d) => d.id === doodleId) || vibes.doodles[0];
+
+    ensureGoogleFont(fontObj);
+
+    const root = document.documentElement;
+    root.style.setProperty("--primary-ink", palObj.primaryInk);
+    root.style.setProperty("--accent-ink", palObj.accentInk);
+    root.style.setProperty("--tint-bg", palObj.tintBg);
+    root.style.setProperty("--header-bg", palObj.headerBg);
+    root.style.setProperty("--rule-line", palObj.ruleLine);
+
+    root.style.setProperty("--header-font", fontObj.headerFont);
+    root.style.setProperty("--body-font", fontObj.bodyFont);
+    root.style.setProperty("--header-weight", fontObj.headerWeight);
+    root.style.setProperty("--header-transform", fontObj.headerTransform);
+    root.style.setProperty("--header-spacing", fontObj.headerSpacing);
+
+    // Inject SVG Doodles into designated safe slots
+    document.querySelectorAll("[data-doodle-slot='corner']").forEach((el) => {
+      el.innerHTML = doodleObj.cornerSvg || "";
+    });
+    document.querySelectorAll("[data-doodle-slot='divider']").forEach((el) => {
+      el.innerHTML = doodleObj.dividerSvg || "";
+    });
+
+    // Update A5 Sheet Gutter Orientation (Left vs Right Page)
+    const sheet = document.getElementById("sheet");
+    if (sheet) {
+      sheet.classList.remove("layout-left", "layout-right");
+      sheet.classList.add(pageSide === "right" ? "layout-right" : "layout-left");
+    }
+
+    // Update Brother DCP-T730DW Tray Loading Guide
+    const visualHoles = document.getElementById("visual-holes");
+    const trayInstructions = document.getElementById("tray-instructions");
+    if (visualHoles && trayInstructions) {
+      if (pageSide === "right") {
+        visualHoles.className = "punch-hole-column holes-right";
+        trayInstructions.innerHTML = `
+          For <strong>Right Page (13.5mm Left Gutter)</strong>:<br>
+          1. Place A5 sheet <strong>Face-Down</strong>.<br>
+          2. Punched holes go on the <strong>RIGHT</strong> in tray.<br>
+          3. Top of page feeds in towards the back.
+        `;
+      } else {
+        visualHoles.className = "punch-hole-column holes-left";
+        trayInstructions.innerHTML = `
+          For <strong>Left Page (13.5mm Right Gutter)</strong>:<br>
+          1. Place A5 sheet <strong>Face-Down</strong>.<br>
+          2. Punched holes go on the <strong>LEFT</strong> in tray.<br>
+          3. Top of page feeds in towards the back.
+        `;
+      }
+    }
+
+    // Notify template page if it has custom listeners
+    window.dispatchEvent(
+      new CustomEvent("bujo:vibechange", {
+        detail: { font: fontObj, palette: palObj, doodle: doodleObj, pageSide }
+      })
+    );
+  }
+
+  // Mobile Auto-Scaler: Fits 148mm x 210mm preview cleanly on phones without horizontal scroll
+  function updatePreviewScale() {
+    const viewport = document.getElementById("preview-viewport");
+    const container = document.getElementById("preview-container");
+    if (!viewport || !container) return;
+
+    // Measure natural pixel dimensions of 148mm x 210mm
+    const naturalWidth = container.offsetWidth;
+    const naturalHeight = container.offsetHeight;
+    if (!naturalWidth || !naturalHeight) return;
+
+    const maxAvailableWidth = Math.min(window.innerWidth - 20, 520);
+    const scale = Math.min(0.88, maxAvailableWidth / naturalWidth);
+
+    container.style.transform = `scale(${scale})`;
+    viewport.style.width = `${Math.round(naturalWidth * scale)}px`;
+    viewport.style.height = `${Math.round(naturalHeight * scale)}px`;
+  }
+
+  function initStudioShell(options = {}) {
+    const prefs = loadPrefs();
+    const defaultSide = options.defaultSide || prefs.pageSide || "left";
+
+    const fontSelect = document.getElementById("font-select");
+    const paletteSelect = document.getElementById("palette-select");
+    const doodleSelect = document.getElementById("doodle-select");
+    const sideSelect = document.getElementById("side-select");
+    const printBtn = document.getElementById("print-btn");
+    const trayToggleBtn = document.getElementById("tray-toggle-btn");
+    const guideCard = document.getElementById("guide-card");
+
+    if (fontSelect) {
+      vibes.fonts.forEach((f) => {
+        const opt = document.createElement("option");
+        opt.value = f.id;
+        opt.textContent = f.label;
+        fontSelect.appendChild(opt);
+      });
+      fontSelect.value = prefs.fontId || vibes.fonts[1].id; // Default to Kawaii Cloud
+    }
+
+    if (paletteSelect) {
+      vibes.palettes.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.label;
+        paletteSelect.appendChild(opt);
+      });
+      paletteSelect.value = prefs.paletteId || vibes.palettes[1].id; // Default to Strawberry Milkshake
+    }
+
+    if (doodleSelect) {
+      vibes.doodles.forEach((d) => {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = d.label;
+        doodleSelect.appendChild(opt);
+      });
+      doodleSelect.value = prefs.doodleId || vibes.doodles[1].id; // Default to Stars & Sparkles
+    }
+
+    if (sideSelect) {
+      sideSelect.value = defaultSide;
+    }
+
+    function syncAll() {
+      const current = {
+        fontId: fontSelect ? fontSelect.value : vibes.fonts[0].id,
+        paletteId: paletteSelect ? paletteSelect.value : vibes.palettes[0].id,
+        doodleId: doodleSelect ? doodleSelect.value : vibes.doodles[0].id,
+        pageSide: sideSelect ? sideSelect.value : defaultSide
+      };
+      savePrefs(current);
+      applyVibeTokens(current.fontId, current.paletteId, current.doodleId, current.pageSide);
+    }
+
+    [fontSelect, paletteSelect, doodleSelect, sideSelect].forEach((el) => {
+      if (el) el.addEventListener("change", syncAll);
+    });
+
+    // Guarantee Google Fonts are loaded into memory before opening Print / AirPrint
+    if (printBtn) {
+      printBtn.addEventListener("click", async () => {
+        const originalText = printBtn.textContent;
+        printBtn.disabled = true;
+        printBtn.textContent = "Preparing...";
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+        } finally {
+          printBtn.disabled = false;
+          printBtn.textContent = originalText;
+          window.print();
+        }
+      });
+    }
+
+    if (trayToggleBtn && guideCard) {
+      trayToggleBtn.addEventListener("click", () => {
+        guideCard.classList.toggle("mobile-collapsed");
+        trayToggleBtn.textContent = guideCard.classList.contains("mobile-collapsed")
+          ? "Tray Guide ▾"
+          : "Hide Guide ▴";
+      });
+    }
+
+    syncAll();
+    updatePreviewScale();
+    window.addEventListener("resize", updatePreviewScale);
+  }
+
+  window.JournalStudio = {
+    init: initStudioShell,
+    refreshScale: updatePreviewScale
+  };
+})();
