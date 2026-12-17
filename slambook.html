@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classmate Autograph Book — Journal Studio</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    /* --- AUTOGRAPH BOOK 2-PAGE SPREAD STYLES --- */
+    .ab-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2.2mm;
+    }
+
+    .ab-section-title {
+      display: flex;
+      align-items: center;
+      gap: 1.5mm;
+      background-color: var(--header-bg);
+      color: var(--primary-ink);
+      font-size: 7.2pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 1mm 2.2mm;
+      border-radius: 4px;
+      border-left: 2.5pt solid var(--accent-ink);
+    }
+
+    .ab-section-title .doodle-mini {
+      width: 3.4mm;
+      height: 3.4mm;
+      color: var(--accent-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ab-section-title .doodle-mini svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .ab-section-title .doodle-mini:empty {
+      display: none;
+    }
+
+    /* Profile Grid (2-column capsules) */
+    .ab-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.6mm 2.2mm;
+    }
+
+    .ab-field {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 0.6pt solid var(--rule-line);
+      background-color: var(--tint-bg);
+      border-radius: 4px;
+      padding: 1mm 1.8mm 1.2mm 1.8mm;
+      min-height: 10.5mm;
+    }
+
+    .ab-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .ab-label {
+      font-size: 6.2pt;
+      font-weight: 700;
+      color: var(--accent-ink);
+      line-height: 1.1;
+    }
+
+    .ab-line {
+      border-bottom: 0.6pt dashed var(--rule-line);
+      height: 4.8mm;
+      width: 100%;
+    }
+
+    /* All-Time Favorites Compact Table */
+    .ab-fav-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2mm 2.2mm;
+    }
+
+    .ab-fav-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.4mm;
+      border-bottom: 0.55pt solid var(--rule-line);
+      padding-bottom: 0.8mm;
+      height: 6.8mm;
+    }
+
+    .ab-fav-key {
+      font-size: 6.6pt;
+      font-weight: 700;
+      color: var(--primary-ink);
+      white-space: nowrap;
+    }
+
+    .ab-fav-line {
+      flex: 1;
+    }
+
+    /* This or That Checkboxes */
+    .ab-tot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5mm 2.5mm;
+      background-color: var(--tint-bg);
+      border: 0.6pt solid var(--rule-line);
+      border-radius: 5px;
+      padding: 2mm 2.2mm;
+    }
+
+    .ab-tot-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 6.5pt;
+      font-weight: 700;
+      color: var(--primary-ink);
+    }
+
+    .ab-choice {
+      display: inline-flex;
+      align-items: center;
+      gap: 1mm;
+    }
+
+    .ab-checkbox {
+      width: 3.1mm;
+      height: 3.1mm;
+      border: 0.75pt solid var(--primary-ink);
+      border-radius: 1.5px;
+      background-color: #ffffff;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .ab-vs {
+      font-size: 5.5pt;
+      color: var(--accent-ink);
+      font-weight: 800;
+      padding: 0 0.8mm;
+    }
+
+    /* Right Page Prompt Rows */
+    .ab-prompt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6mm;
+    }
+
+    .ab-prompt {
+      border: 0.6pt solid var(--rule-line);
+      background-color: #ffffff;
+      border-radius: 4px;
+      padding: 1mm 2mm 1.3mm 2mm;
+    }
+
+    .ab-prompt-q {
+      font-size: 6.6pt;
+      font-weight: 700;
+      color: var(--primary-ink);
+      margin-bottom: 0.8mm;
+    }
+
+    .ab-prompt-line {
+      border-bottom: 0.55pt dashed var(--rule-line);
+      height: 4.8mm;
+      width: 100%;
+    }
+
+    /* Bottom Creative & Autograph Split */
+    .ab-bottom-split {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 44mm 1fr;
+      gap: 2.2mm;
+      min-height: 44mm;
+    }
+
+    .ab-doodle-box {
+      border: 0.9pt solid var(--primary-ink);
+      border-radius: 6px;
+      background-color: #ffffff;
+      background-image: radial-gradient(circle, var(--rule-line) 0.55pt, transparent 0.65pt);
+      background-size: 5mm 5mm;
+      background-position: 2.5mm 2.5mm;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ab-box-header {
+      background-color: var(--header-bg);
+      color: var(--primary-ink);
+      font-size: 6pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      text-align: center;
+      padding: 1mm;
+      border-bottom: 0.6pt solid var(--rule-line);
+    }
+
+    .ab-dedication-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8mm;
+    }
+
+    .ab-dedication-box {
+      flex: 1;
+      border: 0.6pt solid var(--rule-line);
+      background-color: var(--tint-bg);
+      border-radius: 5px;
+      padding: 1.2mm 2mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .ab-sig-box {
+      border: 0.8pt solid var(--primary-ink);
+      border-radius: 5px;
+      background-color: #ffffff;
+      padding: 1.2mm 2mm;
+      display: grid;
+      grid-template-columns: 1fr 22mm;
+      gap: 2mm;
+      align-items: end;
+      height: 15mm;
+    }
+
+    .ab-sig-label {
+      font-size: 5.8pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+      border-top: 0.6pt solid var(--rule-line);
+      padding-top: 0.6mm;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile-First Vibe & Print Topbar -->
+  <header class="studio-topbar">
+    <div class="topbar-header">
+      <a href="index.html" class="home-link">← Templates</a>
+      <span class="template-badge">Autograph Book</span>
+      <div class="topbar-actions">
+        <button type="button" id="tray-toggle-btn" class="tray-toggle-btn">Tray Guide ▾</button>
+        <button type="button" id="print-btn" class="print-btn">Print A5</button>
+      </div>
+    </div>
+
+    <div class="vibe-controls">
+      <div class="vibe-field">
+        <label for="side-select">Spread Page</label>
+        <select id="side-select">
+          <option value="left">Left Page (All About Me)</option>
+          <option value="right">Right Page (Dreams &amp; Sign)</option>
+        </select>
+      </div>
+      <div class="vibe-field">
+        <label for="font-select">Font Vibe</label>
+        <select id="font-select"></select>
+      </div>
+      <div class="vibe-field">
+        <label for="palette-select">Color Palette</label>
+        <select id="palette-select"></select>
+      </div>
+      <div class="vibe-field">
+        <label for="doodle-select">Corner Doodles</label>
+        <select id="doodle-select"></select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Scaled A5 Preview + Tray Loading Guide -->
+  <main class="workspace">
+    <div class="preview-viewport" id="preview-viewport">
+      <div class="preview-container" id="preview-container">
+        <div class="sheet layout-left" id="sheet">
+
+          <!-- Dynamic Left/Right Page Content injected via script below -->
+          <div class="sheet-header">
+            <div class="sheet-title-group">
+              <div class="doodle-corner" data-doodle-slot="corner"></div>
+              <div class="sheet-title" id="ab-title">Autograph Book</div>
+            </div>
+            <div class="sheet-subtitle" id="ab-subtitle">All About My Friend</div>
+          </div>
+
+          <div class="ab-body" id="ab-body"></div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Brother DCP-T730DW Tray Loading Guide -->
+    <aside class="guide-card mobile-collapsed" id="guide-card">
+      <div class="guide-header">Tray Loading Guide</div>
+      <div class="guide-printer-model">Brother DCP-T730DW (Standard Tray)</div>
+
+      <div class="tray-box">
+        <div class="feed-direction">▲ TOP FEEDS IN FIRST ▲</div>
+        <div class="tray-clip-left"></div>
+        <div class="tray-clip-right"></div>
+
+        <div class="paper-tray-graphic">
+          <div class="punch-hole-column holes-left" id="visual-holes">
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+          </div>
+          <div class="paper-face-text">
+            PRINT SIDE<br>
+            <strong>FACE DOWN</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="instruction-steps" id="tray-instructions"></div>
+    </aside>
+  </main>
+
+  <script src="vibes.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    const abTitle = document.getElementById("ab-title");
+    const abSubtitle = document.getElementById("ab-subtitle");
+    const abBody = document.getElementById("ab-body");
+
+    const leftPageHtml = `
+      <div class="ab-section-title">
+        <span class="doodle-mini" data-doodle-slot="divider"></span>
+        <span>1. Basic Profile</span>
+      </div>
+      <div class="ab-grid-2">
+        <div class="ab-field full">
+          <span class="ab-label">Full Name</span>
+          <div class="ab-line"></div>
+        </div>
+        <div class="ab-field">
+          <span class="ab-label">Nickname</span>
+          <div class="ab-line"></div>
+        </div>
+        <div class="ab-field">
+          <span class="ab-label">Birthday (Month &amp; Day)</span>
+          <div class="ab-line"></div>
+        </div>
+        <div class="ab-field">
+          <span class="ab-label">Age &amp; Grade / Level</span>
+          <div class="ab-line"></div>
+        </div>
+        <div class="ab-field">
+          <span class="ab-label">My Best Talent / Superpower</span>
+          <div class="ab-line"></div>
+        </div>
+        <div class="ab-field full">
+          <span class="ab-label">Three Words That Describe Me</span>
+          <div class="ab-line"></div>
+        </div>
+        <div class="ab-field full">
+          <span class="ab-label">My Hobbies &amp; After-School Activities</span>
+          <div class="ab-line"></div>
+        </div>
+      </div>
+
+      <div class="ab-section-title">
+        <span class="doodle-mini" data-doodle-slot="divider"></span>
+        <span>2. All-Time Favorites</span>
+      </div>
+      <div class="ab-fav-grid">
+        <div class="ab-fav-row"><span class="ab-fav-key">Color:</span><span class="ab-fav-line"></span></div>
+        <div class="ab-fav-row"><span class="ab-fav-key">Food:</span><span class="ab-fav-line"></span></div>
+        <div class="ab-fav-row"><span class="ab-fav-key">Snack:</span><span class="ab-fav-line"></span></div>
+        <div class="ab-fav-row"><span class="ab-fav-key">Drink:</span><span class="ab-fav-line"></span></div>
+        <div class="ab-fav-row"><span class="ab-fav-key">Dessert:</span><span class="ab-fav-line"></span></div>
+        <div class="ab-fav-row"><span class="ab-fav-key">Subject:</span><span class="ab-fav-line"></span></div>
+        <div class="ab-fav-row"><span class="ab-fav-key">Book:</span><span class="ab-fav-line"></span></div>
+        <div class="ab-fav-row"><span class="ab-fav-key">Movie/Show:</span><span class="ab-fav-line"></span></div>
+        <div class="ab-fav-row"><span class="ab-fav-key">Song/Artist:</span><span class="ab-fav-line"></span></div>
+        <div class="ab-fav-row"><span class="ab-fav-key">Game:</span><span class="ab-fav-line"></span></div>
+        <div class="ab-fav-row"><span class="ab-fav-key">Sport:</span><span class="ab-fav-line"></span></div>
+        <div class="ab-fav-row"><span class="ab-fav-key">Animal:</span><span class="ab-fav-line"></span></div>
+      </div>
+
+      <div class="ab-section-title">
+        <span class="doodle-mini" data-doodle-slot="divider"></span>
+        <span>3. This or That? (Check One!)</span>
+      </div>
+      <div class="ab-tot-grid">
+        <div class="ab-tot-item">
+          <span class="ab-choice"><span class="ab-checkbox"></span>Early Bird</span>
+          <span class="ab-vs">vs</span>
+          <span class="ab-choice">Night Owl<span class="ab-checkbox"></span></span>
+        </div>
+        <div class="ab-tot-item">
+          <span class="ab-choice"><span class="ab-checkbox"></span>Sweet</span>
+          <span class="ab-vs">vs</span>
+          <span class="ab-choice">Salty<span class="ab-checkbox"></span></span>
+        </div>
+        <div class="ab-tot-item">
+          <span class="ab-choice"><span class="ab-checkbox"></span>Drawing</span>
+          <span class="ab-vs">vs</span>
+          <span class="ab-choice">Building<span class="ab-checkbox"></span></span>
+        </div>
+        <div class="ab-tot-item">
+          <span class="ab-choice"><span class="ab-checkbox"></span>Reading</span>
+          <span class="ab-vs">vs</span>
+          <span class="ab-choice">Movies<span class="ab-checkbox"></span></span>
+        </div>
+        <div class="ab-tot-item">
+          <span class="ab-choice"><span class="ab-checkbox"></span>Beach</span>
+          <span class="ab-vs">vs</span>
+          <span class="ab-choice">Mountains<span class="ab-checkbox"></span></span>
+        </div>
+        <div class="ab-tot-item">
+          <span class="ab-choice"><span class="ab-checkbox"></span>Dogs</span>
+          <span class="ab-vs">vs</span>
+          <span class="ab-choice">Cats<span class="ab-checkbox"></span></span>
+        </div>
+      </div>
+    `;
+
+    const rightPageHtml = `
+      <div class="ab-section-title">
+        <span class="doodle-mini" data-doodle-slot="divider"></span>
+        <span>4. Big Dreams &amp; Fun Prompts</span>
+      </div>
+      <div class="ab-prompt-list">
+        <div class="ab-prompt">
+          <div class="ab-prompt-q">When I grow up, I want to be...</div>
+          <div class="ab-prompt-line"></div>
+        </div>
+        <div class="ab-prompt">
+          <div class="ab-prompt-q">Dream place I want to visit:</div>
+          <div class="ab-prompt-line"></div>
+        </div>
+        <div class="ab-prompt">
+          <div class="ab-prompt-q">If I could have any pet (real or magical), it would be...</div>
+          <div class="ab-prompt-line"></div>
+        </div>
+        <div class="ab-prompt">
+          <div class="ab-prompt-q">If I had one superpower for a day, I would...</div>
+          <div class="ab-prompt-line"></div>
+        </div>
+        <div class="ab-prompt">
+          <div class="ab-prompt-q">Three things I would bring to a desert island:</div>
+          <div class="ab-prompt-line"></div>
+        </div>
+        <div class="ab-prompt">
+          <div class="ab-prompt-q">My ultimate dream treehouse / clubhouse would have...</div>
+          <div class="ab-prompt-line"></div>
+        </div>
+      </div>
+
+      <div class="ab-section-title">
+        <span class="doodle-mini" data-doodle-slot="divider"></span>
+        <span>5. Friendship &amp; Memories</span>
+      </div>
+      <div class="ab-prompt-list">
+        <div class="ab-prompt">
+          <div class="ab-prompt-q">My favorite memory with you:</div>
+          <div class="ab-prompt-line"></div>
+        </div>
+        <div class="ab-prompt">
+          <div class="ab-prompt-q">What makes me laugh the hardest:</div>
+          <div class="ab-prompt-line"></div>
+        </div>
+        <div class="ab-prompt">
+          <div class="ab-prompt-q">Something fun we should do together soon:</div>
+          <div class="ab-prompt-line"></div>
+        </div>
+      </div>
+
+      <div class="ab-bottom-split">
+        <div class="ab-doodle-box">
+          <div class="ab-box-header">Mini Self-Portrait / Doodle</div>
+        </div>
+        <div class="ab-dedication-col">
+          <div class="ab-dedication-box">
+            <span class="ab-label">Message / Dedication for You</span>
+            <div class="ab-prompt-line"></div>
+            <div class="ab-prompt-line"></div>
+            <div class="ab-prompt-line"></div>
+          </div>
+          <div class="ab-sig-box">
+            <div><div class="ab-sig-label">Autograph / Signature</div></div>
+            <div><div class="ab-sig-label">Date</div></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    function renderSpread(side, doodleObj) {
+      if (side === "right") {
+        abTitle.textContent = "Dreams & Memories";
+        abSubtitle.textContent = "Autograph Page";
+        abBody.innerHTML = rightPageHtml;
+      } else {
+        abTitle.textContent = "Autograph Book";
+        abSubtitle.textContent = "All About My Friend";
+        abBody.innerHTML = leftPageHtml;
+      }
+
+      if (doodleObj) {
+        document.querySelectorAll("[data-doodle-slot='divider']").forEach((el) => {
+          el.innerHTML = doodleObj.dividerSvg || "";
+        });
+      }
+    }
+
+    window.addEventListener("bujo:vibechange", (e) => {
+      renderSpread(e.detail.pageSide, e.detail.doodle);
+    });
+
+    window.JournalStudio.init({ defaultSide: "left" });
+  </script>
+</body>
+</html>
