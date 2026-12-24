@@ -1,7 +1,8 @@
 /**
  * JOURNAL STUDIO - SHARED ENGINE
  * Handles Vibe persistence, Google Font preloading before print,
- * Brother DCP-T730DW tray guide sync, and mobile A5 scaling.
+ * Universal Wide-Border (Easy Print) mode, Brother DCP-T730DW tray guide sync,
+ * and mobile A5 scaling.
  */
 (function () {
   const PREFS_KEY = "journal_studio_vibe_prefs_v1";
@@ -31,7 +32,7 @@
     }
   }
 
-  function applyVibeTokens(fontId, paletteId, doodleId, pageSide) {
+  function applyVibeTokens(fontId, paletteId, doodleId, pageSide, evenMargins) {
     const fontObj = vibes.fonts.find((f) => f.id === fontId) || vibes.fonts[0];
     const palObj = vibes.palettes.find((p) => p.id === paletteId) || vibes.palettes[0];
     const doodleObj = vibes.doodles.find((d) => d.id === doodleId) || vibes.doodles[0];
@@ -51,7 +52,6 @@
     root.style.setProperty("--header-transform", fontObj.headerTransform);
     root.style.setProperty("--header-spacing", fontObj.headerSpacing);
 
-    // Inject SVG Doodles into designated safe slots
     document.querySelectorAll("[data-doodle-slot='corner']").forEach((el) => {
       el.innerHTML = doodleObj.cornerSvg || "";
     });
@@ -59,18 +59,30 @@
       el.innerHTML = doodleObj.dividerSvg || "";
     });
 
-    // Update A5 Sheet Gutter Orientation (Left vs Right Page)
+    // Update A5 Sheet Gutter Orientation (Even Wide Borders OR Asymmetric Left/Right)
     const sheet = document.getElementById("sheet");
     if (sheet) {
-      sheet.classList.remove("layout-left", "layout-right");
-      sheet.classList.add(pageSide === "right" ? "layout-right" : "layout-left");
+      sheet.classList.remove("layout-left", "layout-right", "layout-even");
+      if (evenMargins) {
+        sheet.classList.add("layout-even");
+      } else {
+        sheet.classList.add(pageSide === "right" ? "layout-right" : "layout-left");
+      }
     }
 
     // Update Brother DCP-T730DW Tray Loading Guide
     const visualHoles = document.getElementById("visual-holes");
     const trayInstructions = document.getElementById("tray-instructions");
     if (visualHoles && trayInstructions) {
-      if (pageSide === "right") {
+      if (evenMargins) {
+        visualHoles.className = "punch-hole-column holes-left";
+        trayInstructions.innerHTML = `
+          For <strong>Easy Print (13.5mm Both Sides)</strong>:<br>
+          1. Place A5 sheet <strong>Face-Down</strong>.<br>
+          2. Holes can go on <strong>LEFT or RIGHT</strong>!<br>
+          3. Top of page feeds in towards the back.
+        `;
+      } else if (pageSide === "right") {
         visualHoles.className = "punch-hole-column holes-right";
         trayInstructions.innerHTML = `
           For <strong>Right Page (13.5mm Left Gutter)</strong>:<br>
@@ -89,21 +101,18 @@
       }
     }
 
-    // Notify template page if it has custom listeners
     window.dispatchEvent(
       new CustomEvent("bujo:vibechange", {
-        detail: { font: fontObj, palette: palObj, doodle: doodleObj, pageSide }
+        detail: { font: fontObj, palette: palObj, doodle: doodleObj, pageSide, evenMargins }
       })
     );
   }
 
-  // Mobile Auto-Scaler: Fits 148mm x 210mm preview cleanly on phones without horizontal scroll
   function updatePreviewScale() {
     const viewport = document.getElementById("preview-viewport");
     const container = document.getElementById("preview-container");
     if (!viewport || !container) return;
 
-    // Measure natural pixel dimensions of 148mm x 210mm
     const naturalWidth = container.offsetWidth;
     const naturalHeight = container.offsetHeight;
     if (!naturalWidth || !naturalHeight) return;
@@ -128,6 +137,27 @@
     const trayToggleBtn = document.getElementById("tray-toggle-btn");
     const guideCard = document.getElementById("guide-card");
 
+    // Auto-inject Universal Wide-Border Checkbox into .studio-topbar if not already present
+    let evenCheckbox = document.getElementById("even-margins-checkbox");
+    const topbar = document.querySelector(".studio-topbar");
+    if (!evenCheckbox && topbar) {
+      let subbar = topbar.querySelector(".template-subbar");
+      if (!subbar) {
+        subbar = document.createElement("div");
+        subbar.className = "template-subbar";
+        topbar.appendChild(subbar);
+      }
+      const label = document.createElement("label");
+      label.className = "even-margin-toggle";
+      label.innerHTML = `<input type="checkbox" id="even-margins-checkbox"> Wide border on both sides (works on Left or Right)`;
+      subbar.prepend(label);
+      evenCheckbox = label.querySelector("input");
+    }
+
+    if (evenCheckbox) {
+      evenCheckbox.checked = Boolean(prefs.evenMargins);
+    }
+
     if (fontSelect) {
       vibes.fonts.forEach((f) => {
         const opt = document.createElement("option");
@@ -135,7 +165,7 @@
         opt.textContent = f.label;
         fontSelect.appendChild(opt);
       });
-      fontSelect.value = prefs.fontId || vibes.fonts[1].id; // Default to Kawaii Cloud
+      fontSelect.value = prefs.fontId || vibes.fonts[1].id;
     }
 
     if (paletteSelect) {
@@ -145,7 +175,7 @@
         opt.textContent = p.label;
         paletteSelect.appendChild(opt);
       });
-      paletteSelect.value = prefs.paletteId || vibes.palettes[1].id; // Default to Strawberry Milkshake
+      paletteSelect.value = prefs.paletteId || vibes.palettes[1].id;
     }
 
     if (doodleSelect) {
@@ -155,7 +185,7 @@
         opt.textContent = d.label;
         doodleSelect.appendChild(opt);
       });
-      doodleSelect.value = prefs.doodleId || vibes.doodles[1].id; // Default to Stars & Sparkles
+      doodleSelect.value = prefs.doodleId || vibes.doodles[1].id;
     }
 
     if (sideSelect) {
@@ -167,17 +197,17 @@
         fontId: fontSelect ? fontSelect.value : vibes.fonts[0].id,
         paletteId: paletteSelect ? paletteSelect.value : vibes.palettes[0].id,
         doodleId: doodleSelect ? doodleSelect.value : vibes.doodles[0].id,
-        pageSide: sideSelect ? sideSelect.value : defaultSide
+        pageSide: sideSelect ? sideSelect.value : defaultSide,
+        evenMargins: evenCheckbox ? evenCheckbox.checked : false
       };
       savePrefs(current);
-      applyVibeTokens(current.fontId, current.paletteId, current.doodleId, current.pageSide);
+      applyVibeTokens(current.fontId, current.paletteId, current.doodleId, current.pageSide, current.evenMargins);
     }
 
-    [fontSelect, paletteSelect, doodleSelect, sideSelect].forEach((el) => {
+    [fontSelect, paletteSelect, doodleSelect, sideSelect, evenCheckbox].forEach((el) => {
       if (el) el.addEventListener("change", syncAll);
     });
 
-    // Guarantee Google Fonts are loaded into memory before opening Print / AirPrint
     if (printBtn) {
       printBtn.addEventListener("click", async () => {
         const originalText = printBtn.textContent;
@@ -202,7 +232,6 @@
           : "Hide Guide ▴";
       };
 
-      // Open by default on desktop, collapsed by default on mobile
       if (window.innerWidth >= 860) {
         guideCard.classList.remove("mobile-collapsed");
       }
