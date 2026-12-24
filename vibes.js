@@ -156,8 +156,8 @@ window.BUJO_VIBES = {
       headerUrl: "assets/cinnamoroll-sky-header-01.jpeg",
       backdropUrl: "assets/cinnamoroll-sky-backdrop-01.jpeg",
       backdropPosition: "bottom right",
-      backdropSize: "58%",
-      backdropOpacity: 0.08
+      backdropSize: "62%",
+      backdropOpacity: 0.35
     }
   ]
 };
