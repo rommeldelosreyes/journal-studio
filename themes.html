@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Theme &amp; Backdrop Studio — Journal Studio</title>
+  <link rel="stylesheet" href="shared.css?v=6">
+  <style>
+    .theme-layout {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 14px 10px 40px 10px;
+    }
+
+    @media (min-width: 900px) {
+      .theme-layout {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 24px;
+      }
+    }
+
+    .theme-panel {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      color: #111827;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .theme-panel h2 {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      color: #111827;
+    }
+
+    .theme-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .theme-field label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #4b5563;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .theme-field input[type="text"],
+    .theme-field select {
+      width: 100%;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #f9fafb;
+      color: #111827;
+    }
+
+    .theme-field input[type="file"] {
+      font-size: 12px;
+      color: #374151;
+    }
+
+    .theme-field input[type="range"] {
+      width: 100%;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: #6b7280;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .action-btn {
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-align: center;
+    }
+
+    .action-btn.primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .action-btn.primary:hover { background: #1d4ed8; }
+
+    .action-btn.secondary {
+      background: #f3f4f6;
+      color: #1f2937;
+      border-color: #d1d5db;
+    }
+
+    .action-btn.secondary:hover { background: #e5e7eb; }
+
+    .action-btn.danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-top: 1px solid #e5e7eb;
+      padding-top: 10px;
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .saved-item button {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .code-output {
+      width: 100%;
+      height: 110px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background: #0f172a;
+      color: #e2e8f0;
+      resize: vertical;
+    }
+
+    /* Live A5 Print Preview Sheet */
+    .preview-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #9ca3af;
+    }
+
+    .a5-mock {
+      position: relative;
+      width: 148mm;
+      height: 210mm;
+      max-width: 100%;
+      background: #ffffff;
+      color: #1e3a8a;
+      border-radius: 4px;
+      padding: 10mm 8mm 9mm 13.5mm;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 3mm;
+      transform-origin: top center;
+    }
+
+    .mock-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-repeat: no-repeat;
+      mix-blend-mode: multiply;
+    }
+
+    .mock-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3mm;
+      flex: 1;
+    }
+
+    .mock-banner {
+      width: 100%;
+      height: 18mm;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 0.6pt solid #bfdbfe;
+      background: #eff6ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8pt;
+      font-weight: 700;
+      color: #60a5fa;
+    }
+
+    .mock-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .mock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1.5pt solid #1e3a8a;
+      padding-bottom: 1.5mm;
+      font-weight: 800;
+      font-size: 14pt;
+    }
+
+    .mock-header span {
+      font-size: 8pt;
+      color: #3b82f6;
+    }
+
+    .mock-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2mm;
+      flex: 1;
+    }
+
+    .mock-cell {
+      border: 0.7pt solid #93c5fd;
+      border-radius: 4px;
+      padding: 1.5mm;
+      font-size: 8.5pt;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    @media print {
+      .studio-topbar,
+      .theme-panel,
+      .preview-label {
+        display: none !important;
+      }
+      .theme-layout {
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .a5-mock {
+        box-shadow: none !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="studio-topbar">
+    <div class="topbar-header">
+      <a href="index.html" class="home-link">← Templates</a>
+      <span class="template-badge">Theme &amp; Backdrop Studio</span>
+      <div class="topbar-actions">
+        <button type="button" class="print-btn" onclick="window.print()">Test Print A5</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="theme-layout">
+
+    <!-- Left Controls -->
+    <section class="theme-panel">
+      <h2>Upload &amp; Tune a Print Theme</h2>
+
+      <div class="theme-field">
+        <label for="theme-name">Theme Name</label>
+        <input type="text" id="theme-name" placeholder="e.g., Cinnamoroll Sky" value="Cinnamoroll Sky">
+      </div>
+
+      <div class="theme-field">
+        <label for="header-input">Header Banner (PNG/JPG — ~18mm tall)</label>
+        <input type="file" id="header-input" accept="image/*">
+        <p class="hint">Horizontal art works best (around 4:1 or 5:1 ratio).</p>
+      </div>
+
+      <div class="theme-field">
+        <label for="bg-input">Faint Backdrop Image (PNG/JPG)</label>
+        <input type="file" id="bg-input" accept="image/*">
+        <p class="hint">Transparent PNGs blend cleanly on white A5 paper.</p>
+      </div>
+
+      <div class="theme-field">
+        <label for="bg-placement">Backdrop Placement</label>
+        <select id="bg-placement">
+          <option value="bottom right">Bottom Outer Corner (Recommended)</option>
+          <option value="bottom left">Bottom Left Corner</option>
+          <option value="center center">Centered Watermark</option>
+        </select>
+      </div>
+
+      <div class="theme-field">
+        <label for="bg-opacity">
+          <span>Backdrop Opacity</span>
+          <span id="opacity-val">8%</span>
+        </label>
+        <input type="range" id="bg-opacity" min="0" max="25" value="8">
+        <p class="hint">6%–10% prints as a soft watermark without fighting gel pen ink.</p>
+      </div>
+
+      <div class="theme-field">
+        <label for="bg-size">
+          <span>Backdrop Size</span>
+          <span id="size-val">55%</span>
+        </label>
+        <input type="range" id="bg-size" min="25" max="100" value="55">
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="action-btn primary" id="save-theme-btn">Save Theme Locally</button>
+        <button type="button" class="action-btn secondary" id="copy-code-btn">Copy vibes.js Snippet</button>
+      </div>
+      <button type="button" class="action-btn danger" id="clear-images-btn">Clear Uploaded Images</button>
+
+      <div class="theme-field">
+        <label for="code-output">Permanent GitHub Snippet (for vibes.js)</label>
+        <textarea id="code-output" class="code-output" readonly></textarea>
+      </div>
+
+      <div class="saved-list" id="saved-list"></div>
+    </section>
+
+    <!-- Right Live A5 Preview -->
+    <section class="preview-box">
+      <div class="preview-label">Live A5 Print Preview (Right Page)</div>
+      <div class="a5-mock" id="a5-mock">
+        <div class="mock-backdrop" id="mock-backdrop"></div>
+        <div class="mock-content">
+          <div class="mock-banner" id="mock-banner">Upload a Header Banner to preview</div>
+          <div class="mock-header">
+            <div id="mock-title">December 2026</div>
+            <span>Sample Layout</span>
+          </div>
+          <div class="mock-grid">
+            <div class="mock-cell">1</div>
+            <div class="mock-cell">2</div>
+            <div class="mock-cell">3</div>
+            <div class="mock-cell">4</div>
+            <div class="mock-cell">5</div>
+            <div class="mock-cell">6</div>
+            <div class="mock-cell">7</div>
+            <div class="mock-cell">8</div>
+            <div class="mock-cell">9</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STORAGE_KEY = "journal_studio_custom_themes_v1";
+
+    const themeNameEl = document.getElementById("theme-name");
+    const headerInput = document.getElementById("header-input");
+    const bgInput = document.getElementById("bg-input");
+    const bgPlacement = document.getElementById("bg-placement");
+    const bgOpacity = document.getElementById("bg-opacity");
+    const bgSize = document.getElementById("bg-size");
+    const opacityVal = document.getElementById("opacity-val");
+    const sizeVal = document.getElementById("size-val");
+
+    const mockBanner = document.getElementById("mock-banner");
+    const mockBackdrop = document.getElementById("mock-backdrop");
+    const codeOutput = document.getElementById("code-output");
+    const savedList = document.getElementById("saved-list");
+
+    let headerDataUrl = "";
+    let headerFileName = "header-banner.png";
+    let bgDataUrl = "";
+    let bgFileName = "backdrop-watermark.png";
+
+    function slugify(str) {
+      return (str || "custom-theme").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    }
+
+    function updatePreviewAndCode() {
+      const opacity = parseInt(bgOpacity.value, 10) / 100;
+      const sizePct = parseInt(bgSize.value, 10);
+      opacityVal.textContent = `${bgOpacity.value}%`;
+      sizeVal.textContent = `${sizePct}%`;
+
+      if (headerDataUrl) {
+        mockBanner.innerHTML = `<img src="${headerDataUrl}" alt="Header preview">`;
+      } else {
+        mockBanner.textContent = "Upload a Header Banner to preview";
+      }
+
+      if (bgDataUrl) {
+        mockBackdrop.style.backgroundImage = `url('${bgDataUrl}')`;
+        mockBackdrop.style.backgroundPosition = bgPlacement.value;
+        mockBackdrop.style.backgroundSize = `${sizePct}% auto`;
+        mockBackdrop.style.opacity = opacity;
+      } else {
+        mockBackdrop.style.backgroundImage = "none";
+      }
+
+      const name = themeNameEl.value.trim() || "Custom Theme";
+      const snippet = `{
+  id: "${slugify(name)}",
+  label: "${name}",
+  headerUrl: "assets/${headerFileName}",
+  backdropUrl: "assets/${bgFileName}",
+  backdropPosition: "${bgPlacement.value}",
+  backdropSize: "${sizePct}%",
+  backdropOpacity: ${opacity.toFixed(2)}
+}`;
+      codeOutput.value = snippet;
+    }
+
+    headerInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      headerFileName = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        headerDataUrl = ev.target.result;
+        updatePreviewAndCode();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    bgInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      bgFileName = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        bgDataUrl = ev.target.result;
+        updatePreviewAndCode();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    [themeNameEl, bgPlacement, bgOpacity, bgSize].forEach((el) => {
+      el.addEventListener("input", updatePreviewAndCode);
+      el.addEventListener("change", updatePreviewAndCode);
+    });
+
+    function loadSavedThemes() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function renderSavedThemes() {
+      const list = loadSavedThemes();
+      savedList.innerHTML = "";
+      if (list.length === 0) return;
+
+      list.forEach((t, idx) => {
+        const row = document.createElement("div");
+        row.className = "saved-item";
+        row.innerHTML = `<span>${t.label}</span><div><button type="button" data-load="${idx}">Load</button> <button type="button" data-del="${idx}">×</button></div>`;
+        savedList.appendChild(row);
+      });
+
+      savedList.querySelectorAll("[data-load]").forEach((btn) => {
+        btn.onclick = () => {
+          const t = list[parseInt(btn.dataset.load, 10)];
+          if (!t) return;
+          themeNameEl.value = t.label;
+          headerDataUrl = t.headerDataUrl || "";
+          bgDataUrl = t.bgDataUrl || "";
+          bgPlacement.value = t.backdropPosition || "bottom right";
+          bgOpacity.value = Math.round((t.backdropOpacity ?? 0.08) * 100);
+          bgSize.value = parseInt(t.backdropSize, 10) || 55;
+          updatePreviewAndCode();
+        };
+      });
+
+      savedList.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.onclick = () => {
+          list.splice(parseInt(btn.dataset.del, 10), 1);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+          renderSavedThemes();
+        };
+      });
+    }
+
+    document.getElementById("save-theme-btn").onclick = () => {
+      const name = themeNameEl.value.trim();
+      if (!name) return alert("Please enter a theme name first.");
+      const list = loadSavedThemes();
+      list.push({
+        id: slugify(name),
+        label: name,
+        headerDataUrl,
+        bgDataUrl,
+        backdropPosition: bgPlacement.value,
+        backdropSize: `${bgSize.value}%`,
+        backdropOpacity: parseInt(bgOpacity.value, 10) / 100
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        renderSavedThemes();
+      } catch {
+        alert("Browser storage is full. Try smaller compressed PNGs, or upload them to your GitHub assets/ folder using the snippet below.");
+      }
+    };
+
+    document.getElementById("copy-code-btn").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(codeOutput.value);
+        const btn = document.getElementById("copy-code-btn");
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = old), 1500);
+      } catch {
+        codeOutput.select();
+        document.execCommand("copy");
+      }
+    };
+
+    document.getElementById("clear-images-btn").onclick = () => {
+      headerDataUrl = "";
+      bgDataUrl = "";
+      headerInput.value = "";
+      bgInput.value = "";
+      updatePreviewAndCode();
+    };
+
+    updatePreviewAndCode();
+    renderSavedThemes();
+  </script>
+</body>
+</html>
