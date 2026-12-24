@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Big-Writing Monthly Calendar — Journal Studio</title>
-  <link rel="stylesheet" href="shared.css?v=4">
+  <link rel="stylesheet" href="shared.css?v=5">
   <style>
     .cal-controls-inline {
       display: inline-flex;
@@ -43,7 +43,6 @@
       width: 100%;
     }
 
-    /* On 6-week months, adjust cleanly via JS class */
     .cal-grid.weeks-6 {
       grid-template-rows: auto repeat(6, 1fr);
     }
@@ -200,7 +199,10 @@
     </div>
 
     <div class="template-subbar">
-      <!-- shared.js automatically inserts the Wide Border Both Sides checkbox here -->
+      <label class="even-margin-toggle">
+        <input type="checkbox" id="even-margins-checkbox">
+        Wide border on both sides (works on Left or Right)
+      </label>
       <div class="cal-controls-inline">
         <select id="month-select" aria-label="Month"></select>
         <select id="year-select" aria-label="Year"></select>
@@ -256,8 +258,8 @@
     </aside>
   </main>
 
-  <script src="vibes.js"></script>
-  <script src="shared.js?v=3"></script>
+  <script src="vibes.js?v=2"></script>
+  <script src="shared.js?v=5"></script>
   <script>
     const months = [
       "January", "February", "March", "April", "May", "June",
@@ -266,6 +268,7 @@
 
     const monthSelect = document.getElementById("month-select");
     const yearSelect = document.getElementById("year-select");
+    const sideSelect = document.getElementById("side-select");
     const habitsToggle = document.getElementById("habits-toggle");
     const calTitle = document.getElementById("cal-title");
     const calSubtitle = document.getElementById("cal-subtitle");
@@ -292,13 +295,15 @@
     let currentSide = "left";
 
     function renderCalendar() {
-      const year = parseInt(yearSelect.value, 10);
+      const year = parseInt(yearSelect.value, 10) || now.getFullYear();
       const month = parseInt(monthSelect.value, 10);
-      const firstDay = new Date(year, month, 1).getDay(); // 0=Sun..6=Sat
-      const totalDays = new Date(year, month + 1, 0).getDate();
+      const safeMonth = isNaN(month) ? now.getMonth() : month;
+
+      const firstDay = new Date(year, safeMonth, 1).getDay(); // 0=Sun..6=Sat
+      const totalDays = new Date(year, safeMonth + 1, 0).getDate();
       const numWeeks = Math.ceil((firstDay + totalDays) / 7);
 
-      calTitle.textContent = `${months[month]} ${year}`;
+      calTitle.textContent = `${months[safeMonth]} ${year}`;
       calSubtitle.textContent = currentSide === "right" ? "Thu – Sat & Notes" : "Sun – Wed";
 
       calGrid.classList.toggle("weeks-6", numWeeks === 6);
@@ -358,13 +363,22 @@
     });
     monthSelect.addEventListener("change", renderCalendar);
     yearSelect.addEventListener("change", renderCalendar);
-
-    window.addEventListener("bujo:vibechange", (e) => {
-      currentSide = e.detail.pageSide || "left";
+    sideSelect.addEventListener("change", () => {
+      currentSide = sideSelect.value;
       renderCalendar();
     });
 
-    window.JournalStudio.init({ defaultSide: "left" });
+    window.addEventListener("bujo:vibechange", (e) => {
+      currentSide = (e.detail && e.detail.pageSide) ? e.detail.pageSide : sideSelect.value;
+      renderCalendar();
+    });
+
+    // Always render immediately so the sheet is never blank
+    renderCalendar();
+
+    if (window.JournalStudio && typeof window.JournalStudio.init === "function") {
+      window.JournalStudio.init({ defaultSide: "left" });
+    }
   </script>
 </body>
 </html>
