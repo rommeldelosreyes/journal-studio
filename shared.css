@@ -2,6 +2,7 @@
    JOURNAL STUDIO - SHARED A5 PRINT & MOBILE UI STYLESHEET
    Physical A5 Dimensions: 148mm x 210mm
    Asymmetric Hole-Punch Gutters: 8mm Outer / 13.5mm Inner
+   Universal Easy-Print Gutter: 13.5mm Both Sides
    ========================================================================== */
 
 @page {
@@ -10,14 +11,12 @@
 }
 
 :root {
-  /* Default Theme Tokens (Overridden dynamically by shared.js) */
   --primary-ink: #111827;
   --accent-ink: #4b5563;
   --tint-bg: #f3f4f6;
   --header-bg: #e5e7eb;
   --rule-line: #d1d5db;
 
-  /* Default Font Tokens */
   --header-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --body-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --header-weight: 800;
@@ -179,6 +178,28 @@ body {
   border-top: 1px solid #e5e7eb;
 }
 
+.even-margin-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #374151;
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.even-margin-toggle input {
+  cursor: pointer;
+  accent-color: #2563eb;
+  margin: 0;
+}
+
 /* --- WORKSPACE & RESPONSIVE MOBILE SCALER --- */
 .workspace {
   width: 100%;
@@ -199,7 +220,6 @@ body {
   }
 }
 
-/* Wrapper gets dynamically sized by shared.js so mobile has zero dead whitespace */
 .preview-viewport {
   position: relative;
   overflow: hidden;
@@ -238,6 +258,11 @@ body {
 /* Right Page: 13.5mm Left Inner (Binder Holes), 8mm Right Outer */
 .sheet.layout-right {
   padding: 10mm 8mm 9mm 13.5mm;
+}
+
+/* Universal Easy-Print Mode: 13.5mm on BOTH Left & Right */
+.sheet.layout-even {
+  padding: 10mm 13.5mm 9mm 13.5mm;
 }
 
 /* Shared Sheet Header */
