@@ -37,7 +37,7 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       flex-shrink: 0;
     }
 
@@ -69,13 +69,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 7px 10px;
-      margin-bottom: 5px;
+      padding: 6.5px 10px;
+      margin-bottom: 4.5px;
       border: 1px solid #d1d5db;
       border-radius: 7px;
       background: #f9fafb;
       color: #111827;
-      font-size: 12px;
+      font-size: 11.8px;
       font-weight: 700;
       cursor: grab;
       user-select: none;
@@ -331,7 +331,7 @@
     /* Element Visual Styles */
     .el-banner {
       width: 100%;
-      height: 16mm;
+      height: 18mm;
       border-radius: 4px;
       overflow: hidden;
       background: var(--tint-bg);
@@ -386,6 +386,82 @@
       width: 100%;
     }
 
+    /* Numbered / Gratitude List */
+    .el-num-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.5mm;
+      font-size: 6.3pt;
+      font-weight: 700;
+      color: var(--accent-ink);
+      height: 5.4mm;
+    }
+
+    .el-num-row .el-line {
+      flex: 1;
+      height: 4.5mm;
+    }
+
+    /* Favorites Grid */
+    .el-fav-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2mm 2.2mm;
+    }
+
+    .el-fav-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.2mm;
+      border-bottom: 0.55pt solid var(--rule-line);
+      padding-bottom: 0.6mm;
+      height: 6mm;
+      font-size: 6.2pt;
+      font-weight: 700;
+      color: var(--primary-ink);
+    }
+
+    .el-fav-row span.fav-blank {
+      flex: 1;
+    }
+
+    /* Weekly Habit Tracker & Custom / Money Table */
+    .el-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 6pt;
+    }
+
+    .el-table th,
+    .el-table td {
+      border: 0.55pt solid var(--rule-line);
+      padding: 1mm 1.2mm;
+      text-align: left;
+      height: 5.5mm;
+    }
+
+    .el-table th {
+      background: var(--header-bg);
+      color: var(--primary-ink);
+      font-weight: 800;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .el-table th.left-align {
+      text-align: left;
+    }
+
+    .el-habit-cb {
+      display: block;
+      width: 3.1mm;
+      height: 3.1mm;
+      margin: 0 auto;
+      border: 0.7pt solid var(--primary-ink);
+      border-radius: 1.5px;
+      background: #ffffff;
+    }
+
     .el-dotbox {
       border: 0.8pt solid var(--primary-ink);
       border-radius: 5px;
@@ -412,27 +488,6 @@
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19' viewBox='0 0 19 19'%3E%3Ccircle cx='9.5' cy='9.5' r='0.9' fill='%239ca3af'/%3E%3C/svg%3E");
       background-size: 18.9px 18.9px;
       background-repeat: repeat;
-    }
-
-    .el-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 6pt;
-    }
-
-    .el-table th,
-    .el-table td {
-      border: 0.55pt solid var(--rule-line);
-      padding: 1.2mm 1.5mm;
-      text-align: left;
-      height: 5.5mm;
-    }
-
-    .el-table th {
-      background: var(--header-bg);
-      color: var(--primary-ink);
-      font-weight: 800;
-      text-transform: uppercase;
     }
 
     .el-tot {
@@ -504,16 +559,8 @@
         display: none !important;
       }
 
-      .b-row {
-        border: none !important;
-        padding: 0 !important;
-      }
-
-      .b-col {
-        border: none !important;
-        padding: 0 !important;
-      }
-
+      .b-row,
+      .b-col,
       .b-el {
         border: none !important;
         padding: 0 !important;
@@ -567,7 +614,7 @@
 
   <main class="builder-workspace">
 
-    <!-- Left Elements Palette -->
+    <!-- Left Elements Palette (All 11 Elements Restored) -->
     <aside class="palette-panel">
       <div>
         <h3>1. Choose Elements</h3>
@@ -576,17 +623,19 @@
 
       <div>
         <div class="palette-group-label">Headers &amp; Banners</div>
-        <div class="palette-item" draggable="true" data-type="banner">Header Banner (16mm) <span class="grip">⋮⋮</span></div>
-        <div class="palette-item" draggable="true" data-type="title">Section Title <span class="grip">⋮⋮</span></div>
+        <div class="palette-item" draggable="true" data-type="banner">Header Banner (18mm) <span class="grip">⋮⋮</span></div>
+        <div class="palette-item" draggable="true" data-type="title">T Section Title <span class="grip">⋮⋮</span></div>
 
         <div class="palette-group-label">Profile &amp; Prompts</div>
         <div class="palette-item" draggable="true" data-type="prompt1">Single Prompt Box <span class="grip">⋮⋮</span></div>
-        <div class="palette-item" draggable="true" data-type="prompt3">Multi-Line Question (3 lines) <span class="grip">⋮⋮</span></div>
-        <div class="palette-item" draggable="true" data-type="list3">Numbered List (1–3) <span class="grip">⋮⋮</span></div>
+        <div class="palette-item" draggable="true" data-type="prompt3">Multi-Line Question <span class="grip">⋮⋮</span></div>
+        <div class="palette-item" draggable="true" data-type="list3">Numbered / Gratitude List <span class="grip">⋮⋮</span></div>
 
         <div class="palette-group-label">Fun &amp; Interactive</div>
-        <div class="palette-item" draggable="true" data-type="tot">This or That? <span class="grip">⋮⋮</span></div>
-        <div class="palette-item" draggable="true" data-type="table">Custom Table (3 Cols) <span class="grip">⋮⋮</span></div>
+        <div class="palette-item" draggable="true" data-type="favorites">Favorites Grid <span class="grip">⋮⋮</span></div>
+        <div class="palette-item" draggable="true" data-type="habit">Weekly Habit Tracker <span class="grip">⋮⋮</span></div>
+        <div class="palette-item" draggable="true" data-type="table">Custom / Money Table <span class="grip">⋮⋮</span></div>
+        <div class="palette-item" draggable="true" data-type="tot">This or That <span class="grip">⋮⋮</span></div>
         <div class="palette-item" draggable="true" data-type="sig">Autograph &amp; Date <span class="grip">⋮⋮</span></div>
 
         <div class="palette-group-label">Doodle &amp; Notes</div>
@@ -668,7 +717,6 @@
   <script src="vibes.js?v=2"></script>
   <script src="shared.js?v=6"></script>
   <script>
-    const BUILDER_KEY = "journal_studio_builder_layout_v2";
     const rowsContainer = document.getElementById("builder-rows");
     const showHeaderToggle = document.getElementById("show-header-toggle");
     const builderHeader = document.getElementById("builder-sheet-header");
@@ -695,11 +743,15 @@
         case "prompt3":
           return `<div class="el-prompt-box"><div class="el-q editable-inline" contenteditable="true">${customText || "Write your answer:"}</div><div class="el-line"></div><div class="el-line"></div><div class="el-line"></div></div>`;
         case "list3":
-          return `<div class="el-prompt-box"><div class="el-q editable-inline" contenteditable="true">${customText || "Top 3 Favorites"}</div><div class="el-line"></div><div class="el-line"></div><div class="el-line"></div></div>`;
+          return `<div class="el-prompt-box"><div class="el-q editable-inline" contenteditable="true">${customText || "Gratitude / Top 3 List"}</div><div class="el-num-row">1.<span class="el-line"></span></div><div class="el-num-row">2.<span class="el-line"></span></div><div class="el-num-row">3.<span class="el-line"></span></div></div>`;
+        case "favorites":
+          return `<div class="el-prompt-box"><div class="el-q editable-inline" contenteditable="true">All-Time Favorites</div><div class="el-fav-grid"><div class="el-fav-row"><span class="editable-inline" contenteditable="true">Color:</span><span class="fav-blank"></span></div><div class="el-fav-row"><span class="editable-inline" contenteditable="true">Food:</span><span class="fav-blank"></span></div><div class="el-fav-row"><span class="editable-inline" contenteditable="true">Snack:</span><span class="fav-blank"></span></div><div class="el-fav-row"><span class="editable-inline" contenteditable="true">Drink:</span><span class="fav-blank"></span></div><div class="el-fav-row"><span class="editable-inline" contenteditable="true">Subject:</span><span class="fav-blank"></span></div><div class="el-fav-row"><span class="editable-inline" contenteditable="true">Book/Movie:</span><span class="fav-blank"></span></div></div></div>`;
+        case "habit":
+          return `<table class="el-table"><thead><tr><th class="left-align editable-inline" contenteditable="true">Habit</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th><th>S</th></tr></thead><tbody><tr><td class="editable-inline" contenteditable="true">Read 20 min</td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td></tr><tr><td class="editable-inline" contenteditable="true">Drink Water</td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td></tr><tr><td class="editable-inline" contenteditable="true">Tidy Desk</td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td><td><span class="el-habit-cb"></span></td></tr></tbody></table>`;
+        case "table":
+          return `<table class="el-table"><thead><tr><th class="left-align editable-inline" contenteditable="true">Date</th><th class="left-align editable-inline" contenteditable="true">Item / Note</th><th class="editable-inline" contenteditable="true">₱ Amount</th></tr></thead><tbody><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></tbody></table>`;
         case "tot":
           return `<div class="el-tot"><span class="editable-inline" contenteditable="true">Choice A</span><span class="el-tot-cb"></span><span style="opacity:0.6">vs</span><span class="el-tot-cb"></span><span class="editable-inline" contenteditable="true">Choice B</span></div>`;
-        case "table":
-          return `<table class="el-table"><thead><tr><th class="editable-inline" contenteditable="true">Col 1</th><th class="editable-inline" contenteditable="true">Col 2</th><th class="editable-inline" contenteditable="true">Col 3</th></tr></thead><tbody><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></tbody></table>`;
         case "dotbox":
           return `<div class="el-dotbox"><div class="el-dotbox-head editable-inline" contenteditable="true">${customText || "Doodle / Notes Box"}</div><div class="el-dotbox-body"></div></div>`;
         case "sig":
@@ -951,7 +1003,7 @@
           alert("Could not load JSON file.");
         }
       };
-      reader.readAsDataURL(file);
+      reader.readAsText(file);
     });
 
     // Seed Starter Rows (1 full row + 1 two-column row)
