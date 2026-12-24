@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Big-Writing Monthly Calendar — Journal Studio</title>
+  <link rel="stylesheet" href="shared.css?v=4">
+  <style>
+    .cal-controls-inline {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cal-controls-inline select {
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #f9fafb;
+      color: #111827;
+    }
+
+    .cal-tracker-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    /* Full-Height Calendar Grid */
+    .cal-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: auto repeat(5, 1fr);
+      gap: 1.5mm;
+      width: 100%;
+    }
+
+    /* On 6-week months, adjust cleanly via JS class */
+    .cal-grid.weeks-6 {
+      grid-template-rows: auto repeat(6, 1fr);
+    }
+
+    .cal-dow {
+      background-color: var(--header-bg);
+      color: var(--primary-ink);
+      font-size: 7pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-align: center;
+      padding: 1.2mm 0;
+      border-radius: 3px;
+      border: 0.6pt solid var(--rule-line);
+    }
+
+    .cal-dow.weekend {
+      color: var(--accent-ink);
+    }
+
+    .cal-cell {
+      border: 0.7pt solid var(--rule-line);
+      border-radius: 4px;
+      padding: 1mm 1.2mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: #ffffff;
+      overflow: hidden;
+    }
+
+    .cal-cell.weekend {
+      background-color: var(--tint-bg);
+    }
+
+    .cal-cell.empty {
+      background-color: transparent;
+      border-style: dashed;
+      opacity: 0.35;
+    }
+
+    .cal-date-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cal-date-num {
+      font-size: 9.5pt;
+      font-weight: 800;
+      color: var(--primary-ink);
+      line-height: 1;
+    }
+
+    .cal-cell.weekend .cal-date-num {
+      color: var(--accent-ink);
+    }
+
+    .cal-write-space {
+      flex: 1;
+    }
+
+    /* Optional tiny bottom habits bar (Morning/Night Tooth + Mood) */
+    .cal-habit-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 0.45pt dashed var(--rule-line);
+      padding-top: 0.8mm;
+      font-size: 6pt;
+      color: var(--accent-ink);
+      font-weight: 700;
+    }
+
+    .show-habits .cal-habit-strip {
+      display: flex;
+    }
+
+    .cal-habit-dots {
+      display: inline-flex;
+      gap: 1.2mm;
+      align-items: center;
+    }
+
+    .tooth-box {
+      width: 2.6mm;
+      height: 2.6mm;
+      border: 0.55pt solid var(--accent-ink);
+      border-radius: 1px;
+      display: inline-block;
+    }
+
+    /* Right Page Notes / Goals Sidebar Column */
+    .cal-notes-col {
+      grid-column: 4;
+      grid-row: 2 / -1;
+      border: 0.8pt solid var(--primary-ink);
+      border-radius: 5px;
+      background-color: #ffffff;
+      background-image: radial-gradient(circle, var(--rule-line) 0.55pt, transparent 0.65pt);
+      background-size: 5mm 5mm;
+      background-position: 2.5mm 2.5mm;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .cal-notes-head {
+      background-color: var(--header-bg);
+      color: var(--primary-ink);
+      font-size: 6.4pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      text-align: center;
+      padding: 1.2mm;
+      border-bottom: 0.6pt solid var(--rule-line);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="studio-topbar">
+    <div class="topbar-header">
+      <a href="index.html" class="home-link">← Templates</a>
+      <span class="template-badge">Big-Writing Monthly Spread</span>
+      <div class="topbar-actions">
+        <button type="button" id="tray-toggle-btn" class="tray-toggle-btn">Tray Guide ▾</button>
+        <button type="button" id="print-btn" class="print-btn">Print A5</button>
+      </div>
+    </div>
+
+    <div class="vibe-controls">
+      <div class="vibe-field">
+        <label for="side-select">Spread Page</label>
+        <select id="side-select">
+          <option value="left">Left Page (Sun – Wed)</option>
+          <option value="right">Right Page (Thu – Sat + Notes)</option>
+        </select>
+      </div>
+      <div class="vibe-field">
+        <label for="font-select">Font Vibe</label>
+        <select id="font-select"></select>
+      </div>
+      <div class="vibe-field">
+        <label for="palette-select">Color Palette</label>
+        <select id="palette-select"></select>
+      </div>
+      <div class="vibe-field">
+        <label for="doodle-select">Corner Doodles</label>
+        <select id="doodle-select"></select>
+      </div>
+    </div>
+
+    <div class="template-subbar">
+      <!-- shared.js automatically inserts the Wide Border Both Sides checkbox here -->
+      <div class="cal-controls-inline">
+        <select id="month-select" aria-label="Month"></select>
+        <select id="year-select" aria-label="Year"></select>
+        <label class="cal-tracker-toggle">
+          <input type="checkbox" id="habits-toggle" checked>
+          Show Teeth &amp; Mood icons
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="preview-viewport" id="preview-viewport">
+      <div class="preview-container" id="preview-container">
+        <div class="sheet layout-left show-habits" id="sheet">
+          <div class="sheet-header">
+            <div class="sheet-title-group">
+              <div class="doodle-corner" data-doodle-slot="corner"></div>
+              <div class="sheet-title" id="cal-title">January 2027</div>
+            </div>
+            <div class="sheet-subtitle" id="cal-subtitle">Sun – Wed</div>
+          </div>
+
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="guide-card mobile-collapsed" id="guide-card">
+      <div class="guide-header">Tray Loading Guide</div>
+      <div class="guide-printer-model">Brother DCP-T730DW (Standard Tray)</div>
+
+      <div class="tray-box">
+        <div class="feed-direction">▲ TOP FEEDS IN FIRST ▲</div>
+        <div class="tray-clip-left"></div>
+        <div class="tray-clip-right"></div>
+
+        <div class="paper-tray-graphic">
+          <div class="punch-hole-column holes-left" id="visual-holes">
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+          </div>
+          <div class="paper-face-text">
+            PRINT SIDE<br>
+            <strong>FACE DOWN</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="instruction-steps" id="tray-instructions"></div>
+    </aside>
+  </main>
+
+  <script src="vibes.js"></script>
+  <script src="shared.js?v=3"></script>
+  <script>
+    const months = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    const monthSelect = document.getElementById("month-select");
+    const yearSelect = document.getElementById("year-select");
+    const habitsToggle = document.getElementById("habits-toggle");
+    const calTitle = document.getElementById("cal-title");
+    const calSubtitle = document.getElementById("cal-subtitle");
+    const calGrid = document.getElementById("cal-grid");
+    const sheet = document.getElementById("sheet");
+
+    const now = new Date();
+    months.forEach((m, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = m;
+      if (idx === now.getMonth()) opt.selected = true;
+      monthSelect.appendChild(opt);
+    });
+
+    for (let y = now.getFullYear(); y <= now.getFullYear() + 4; y++) {
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y;
+      if (y === now.getFullYear()) opt.selected = true;
+      yearSelect.appendChild(opt);
+    }
+
+    let currentSide = "left";
+
+    function renderCalendar() {
+      const year = parseInt(yearSelect.value, 10);
+      const month = parseInt(monthSelect.value, 10);
+      const firstDay = new Date(year, month, 1).getDay(); // 0=Sun..6=Sat
+      const totalDays = new Date(year, month + 1, 0).getDate();
+      const numWeeks = Math.ceil((firstDay + totalDays) / 7);
+
+      calTitle.textContent = `${months[month]} ${year}`;
+      calSubtitle.textContent = currentSide === "right" ? "Thu – Sat & Notes" : "Sun – Wed";
+
+      calGrid.classList.toggle("weeks-6", numWeeks === 6);
+      calGrid.innerHTML = "";
+
+      const headers = currentSide === "left"
+        ? [{ label: "Sun", wk: true }, { label: "Mon", wk: false }, { label: "Tue", wk: false }, { label: "Wed", wk: false }]
+        : [{ label: "Thu", wk: false }, { label: "Fri", wk: false }, { label: "Sat", wk: true }, { label: "Notes / Goals", wk: false }];
+
+      headers.forEach((h) => {
+        const div = document.createElement("div");
+        div.className = `cal-dow ${h.wk ? "weekend" : ""}`;
+        div.textContent = h.label;
+        calGrid.appendChild(div);
+      });
+
+      const dayStart = currentSide === "left" ? 0 : 4;
+      const dayEnd = currentSide === "left" ? 3 : 6;
+
+      for (let w = 0; w < numWeeks; w++) {
+        for (let d = dayStart; d <= dayEnd; d++) {
+          const dayNum = (w * 7 + d) - firstDay + 1;
+          const isValid = dayNum >= 1 && dayNum <= totalDays;
+          const isWeekend = d === 0 || d === 6;
+
+          const cell = document.createElement("div");
+          cell.className = `cal-cell ${isValid ? "" : "empty"} ${isWeekend ? "weekend" : ""}`;
+
+          if (isValid) {
+            cell.innerHTML = `
+              <div class="cal-date-top">
+                <span class="cal-date-num">${dayNum}</span>
+              </div>
+              <div class="cal-write-space"></div>
+              <div class="cal-habit-strip">
+                <span class="cal-habit-dots" title="Brush Teeth AM / PM">
+                  AM<span class="tooth-box"></span> PM<span class="tooth-box"></span>
+                </span>
+                <span>○</span>
+              </div>
+            `;
+          }
+          calGrid.appendChild(cell);
+        }
+      }
+
+      if (currentSide === "right") {
+        const notesCol = document.createElement("div");
+        notesCol.className = "cal-notes-col";
+        notesCol.innerHTML = `<div class="cal-notes-head">Goals &amp; Reminders</div>`;
+        calGrid.appendChild(notesCol);
+      }
+    }
+
+    habitsToggle.addEventListener("change", () => {
+      sheet.classList.toggle("show-habits", habitsToggle.checked);
+    });
+    monthSelect.addEventListener("change", renderCalendar);
+    yearSelect.addEventListener("change", renderCalendar);
+
+    window.addEventListener("bujo:vibechange", (e) => {
+      currentSide = e.detail.pageSide || "left";
+      renderCalendar();
+    });
+
+    window.JournalStudio.init({ defaultSide: "left" });
+  </script>
+</body>
+</html>
