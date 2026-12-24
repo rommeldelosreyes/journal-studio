@@ -1,65 +1,56 @@
 /**
- * JOURNAL STUDIO - CURATED VIBE REGISTRY
- * Update fonts, palettes, or SVG doodle packs here anytime without touching HTML/CSS.
+ * JOURNAL STUDIO - MODULAR VIBE & THEME ENGINE
+ * Includes Font Vibes, Color Palettes, Corner/Divider Doodles,
+ * and Character/Image Print Themes (pointing to assets/).
  */
 window.BUJO_VIBES = {
   fonts: [
     {
-      id: "clean-studio",
-      label: "Clean Studio (Sans-Serif)",
-      googleUrl: "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap",
-      headerFont: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-      bodyFont: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-      headerWeight: "800",
+      id: "minimal-sans",
+      label: "Clean & Modern (Inter)",
+      googleUrl: "https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap",
+      headerFont: "'Inter', -apple-system, sans-serif",
+      bodyFont: "'Inter', -apple-system, sans-serif",
+      headerWeight: 800,
       headerTransform: "uppercase",
-      headerSpacing: "1px"
+      headerSpacing: "0.8px"
     },
     {
       id: "kawaii-cloud",
       label: "Kawaii Cloud (Cute & Rounded)",
-      googleUrl: "https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Quicksand:wght@500;700&display=swap",
-      headerFont: "'Fredoka', cursive, sans-serif",
+      googleUrl: "https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap",
+      headerFont: "'Fredoka', sans-serif",
+      bodyFont: "'Nunito', sans-serif",
+      headerWeight: 600,
+      headerTransform: "none",
+      headerSpacing: "0.2px"
+    },
+    {
+      id: "handwritten-cozy",
+      label: "Cozy Handwriting (Patrick Hand)",
+      googleUrl: "https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@600;700&display=swap",
+      headerFont: "'Patrick Hand', cursive",
       bodyFont: "'Quicksand', sans-serif",
-      headerWeight: "600",
+      headerWeight: 400,
       headerTransform: "none",
       headerSpacing: "0.4px"
     },
     {
-      id: "pastel-princess",
-      label: "Pastel Princess (Script + Neat Print)",
-      googleUrl: "https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@500;700&display=swap",
-      headerFont: "'Pacifico', cursive",
-      bodyFont: "'Nunito', sans-serif",
-      headerWeight: "400",
+      id: "storybook-serif",
+      label: "Storybook Classic (Playfair)",
+      googleUrl: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Lora:wght@500;700&display=swap",
+      headerFont: "'Playfair Display', serif",
+      bodyFont: "'Lora', serif",
+      headerWeight: 800,
       headerTransform: "none",
-      headerSpacing: "0.3px"
-    },
-    {
-      id: "doodle-notebook",
-      label: "Doodle Notebook (Hand-Lettered)",
-      googleUrl: "https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap",
-      headerFont: "'Patrick Hand', cursive",
-      bodyFont: "'Patrick Hand', cursive",
-      headerWeight: "400",
-      headerTransform: "none",
-      headerSpacing: "0.5px"
-    },
-    {
-      id: "storybook-comic",
-      label: "Storybook Graphic (Fun & Bold)",
-      googleUrl: "https://fonts.googleapis.com/css2?family=Chewy&family=Comic+Neue:wght@400;700&display=swap",
-      headerFont: "'Chewy', cursive",
-      bodyFont: "'Comic Neue', cursive, sans-serif",
-      headerWeight: "400",
-      headerTransform: "none",
-      headerSpacing: "0.6px"
+      headerSpacing: "0.2px"
     }
   ],
 
   palettes: [
     {
-      id: "minimal-slate",
-      label: "1. Minimal Slate (Monochrome)",
+      id: "ink-classic",
+      label: "1. Ink Classic (B&W)",
       primaryInk: "#111827",
       accentInk: "#4b5563",
       tintBg: "#f3f4f6",
@@ -76,35 +67,35 @@ window.BUJO_VIBES = {
       ruleLine: "#f9a8d4"
     },
     {
-      id: "lavender-dream",
-      label: "3. Lavender Dream",
-      primaryInk: "#3b0764",
-      accentInk: "#7e22ce",
-      tintBg: "#faf5ff",
-      headerBg: "#f3e8ff",
-      ruleLine: "#d8b4fe"
-    },
-    {
-      id: "mint-lemonade",
-      label: "4. Mint Lemonade",
-      primaryInk: "#064e3b",
-      accentInk: "#059669",
-      tintBg: "#ecfdf5",
-      headerBg: "#d1fae5",
-      ruleLine: "#6ee7b7"
-    },
-    {
-      id: "sky-cloud",
-      label: "5. Sky Cloud Pastel",
-      primaryInk: "#0c4a6e",
-      accentInk: "#0284c7",
+      id: "cinnamoroll-blue",
+      label: "3. Cinnamoroll Sky Blue",
+      primaryInk: "#1e3a8a",
+      accentInk: "#3b82f6",
       tintBg: "#f0f9ff",
-      headerBg: "#e0f2fe",
-      ruleLine: "#7dd3fc"
+      headerBg: "#dbeafe",
+      ruleLine: "#93c5fd"
     },
     {
-      id: "peach-blossom",
-      label: "6. Peach Blossom",
+      id: "matcha-cream",
+      label: "4. Matcha Cream",
+      primaryInk: "#14532d",
+      accentInk: "#16a34a",
+      tintBg: "#f0fdf4",
+      headerBg: "#dcfce7",
+      ruleLine: "#86efac"
+    },
+    {
+      id: "lavender-mist",
+      label: "5. Lavender Mist",
+      primaryInk: "#4c1d95",
+      accentInk: "#7c3aed",
+      tintBg: "#f5f3ff",
+      headerBg: "#ede9fe",
+      ruleLine: "#c4b5fd"
+    },
+    {
+      id: "peach-sorbet",
+      label: "6. Peach Sorbet",
       primaryInk: "#7c2d12",
       accentInk: "#ea580c",
       tintBg: "#fff7ed",
@@ -112,84 +103,61 @@ window.BUJO_VIBES = {
       ruleLine: "#fdba74"
     },
     {
-      id: "olive-garden",
-      label: "7. Olive Garden Sage",
-      primaryInk: "#1c2b18",
-      accentInk: "#65a30d",
-      tintBg: "#f7fee7",
-      headerBg: "#ecfccb",
-      ruleLine: "#bef264"
-    },
-    {
-      id: "autumn-harvest",
-      label: "8. Autumn Harvest",
-      primaryInk: "#432818",
-      accentInk: "#9c6644",
-      tintBg: "#faf6f3",
-      headerBg: "#ede0d4",
-      ruleLine: "#ddb892"
-    },
-    {
       id: "christmas-festive",
-      label: "9. Christmas Festive",
+      label: "7. Christmas Festive",
       primaryInk: "#14532d",
       accentInk: "#b91c1c",
-      tintBg: "#fefce8",
+      tintBg: "#f0fdf4",
       headerBg: "#dcfce7",
-      ruleLine: "#fcd34d"
+      ruleLine: "#fca5a5"
     }
   ],
 
   doodles: [
     {
       id: "none",
-      label: "Minimal (No Doodles)",
+      label: "No Doodles (Minimal)",
       cornerSvg: "",
       dividerSvg: ""
     },
     {
-      id: "sparkles",
+      id: "stars-sparkles",
       label: "Stars & Sparkles ✨",
-      cornerSvg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M16 3 L18.5 11.5 L27 14 L18.5 16.5 L16 25 L13.5 16.5 L5 14 L13.5 11.5 Z"/>
-        <path d="M25 4 L26 7 L29 8 L26 9 L25 12 L24 9 L21 8 L24 7 Z"/>
-        <circle cx="7" cy="24" r="1.5" fill="currentColor"/>
-      </svg>`,
-      dividerSvg: `<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.8 4.8L15 7.5l-5.2 1.7L8 14l-1.8-4.8L1 7.5l5.2-1.7z"/></svg>`
+      cornerSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/><circle cx="19" cy="5" r="1.2" fill="currentColor"/><circle cx="5" cy="19" r="1" fill="currentColor"/></svg>`,
+      dividerSvg: `<svg viewBox="0 0 120 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 6h46M72 6h46"/><path d="M60 1l1.5 3.5L65 6l-3.5 1.5L60 11l-1.5-3.5L55 6l3.5-1.5L60 1z"/></svg>`
     },
     {
-      id: "daisies",
-      label: "Cute Daisies & Leaves 🌼",
-      cornerSvg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="16" cy="16" r="3" fill="currentColor"/>
-        <ellipse cx="16" cy="8.5" rx="2.5" ry="4.5"/>
-        <ellipse cx="16" cy="23.5" rx="2.5" ry="4.5"/>
-        <ellipse cx="8.5" cy="16" rx="4.5" ry="2.5"/>
-        <ellipse cx="23.5" cy="16" rx="4.5" ry="2.5"/>
-        <ellipse cx="10.8" cy="10.8" rx="2.5" ry="4.2" transform="rotate(-45 10.8 10.8)"/>
-        <ellipse cx="21.2" cy="21.2" rx="2.5" ry="4.2" transform="rotate(-45 21.2 21.2)"/>
-        <ellipse cx="21.2" cy="10.8" rx="2.5" ry="4.2" transform="rotate(45 21.2 10.8)"/>
-        <ellipse cx="10.8" cy="21.2" rx="2.5" ry="4.2" transform="rotate(45 10.8 21.2)"/>
-      </svg>`,
-      dividerSvg: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="2" fill="currentColor"/><circle cx="8" cy="3.5" r="1.8"/><circle cx="8" cy="12.5" r="1.8"/><circle cx="3.5" cy="8" r="1.8"/><circle cx="12.5" cy="8" r="1.8"/></svg>`
-    },
-    {
-      id: "stationery",
-      label: "Hearts & Pencils ✏️",
-      cornerSvg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M16 26 C16 26 5 18.5 5 11.5 C5 8 7.8 5.5 11 5.5 C13.2 5.5 15 6.8 16 8.5 C17 6.8 18.8 5.5 21 5.5 C24.2 5.5 27 8 27 11.5 C27 18.5 16 26 16 26 Z"/>
-        <path d="M22 4 L25 2 M27 7 L29 6" stroke-width="1.6"/>
-      </svg>`,
-      dividerSvg: `<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 14s-5.5-3.6-5.5-7.6A3.2 3.2 0 0 1 8 4.4a3.2 3.2 0 0 1 5.5 2C13.5 10.4 8 14 8 14z"/></svg>`
-    },
-    {
-      id: "clouds",
+      id: "clouds-moon",
       label: "Cozy Clouds & Moon 🌙",
-      cornerSvg: `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 24 H23 A5 5 0 0 0 23 14 A6.5 6.5 0 0 0 10.5 12 A4.5 4.5 0 0 0 9 24 Z"/>
-        <path d="M24 6 A3.5 3.5 0 0 1 20 10 A3.5 3.5 0 0 0 24 6 Z" fill="currentColor"/>
-      </svg>`,
-      dividerSvg: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.5 12.5h7a2.5 2.5 0 0 0 0-5 3.2 3.2 0 0 0-6.2-.8 2.2 2.2 0 0 0-.8 5.8z"/></svg>`
+      cornerSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a4 4 0 01-.5-7.97A5.5 5.5 0 0117 9.5a3.5 3.5 0 01.5 9.5z"/></svg>`,
+      dividerSvg: `<svg viewBox="0 0 120 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 6h44M74 6h44"/><circle cx="60" cy="6" r="3"/></svg>`
+    },
+    {
+      id: "hearts-bows",
+      label: "Tiny Hearts & Dots ♥",
+      cornerSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z"/></svg>`,
+      dividerSvg: `<svg viewBox="0 0 120 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 6h46M72 6h46"/><circle cx="56" cy="6" r="1.3" fill="currentColor"/><circle cx="60" cy="6" r="2" fill="currentColor"/><circle cx="64" cy="6" r="1.3" fill="currentColor"/></svg>`
+    }
+  ],
+
+  themes: [
+    {
+      id: "none",
+      label: "None (Plain Paper)",
+      headerUrl: "",
+      backdropUrl: "",
+      backdropPosition: "bottom right",
+      backdropSize: "55%",
+      backdropOpacity: 0
+    },
+    {
+      id: "cinnamoroll-sky",
+      label: "Cinnamoroll Sky ☁️",
+      headerUrl: "assets/cinnamoroll-sky-header-01.jpeg",
+      backdropUrl: "assets/cinnamoroll-sky-backdrop-01.jpeg",
+      backdropPosition: "bottom right",
+      backdropSize: "58%",
+      backdropOpacity: 0.08
     }
   ]
 };
