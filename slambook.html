@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Classmate Autograph Book — Journal Studio</title>
+  <title>Classmate Autograph Book (4-Page Spread) — Journal Studio</title>
   <link rel="stylesheet" href="shared.css?v=7">
   <style>
     /* Hide the shared wide-border toggle on this page */
@@ -32,7 +32,7 @@
       cursor: pointer;
     }
 
-    /* Side-by-Side Spread Preview Container */
+    /* 2x2 Grid Preview Container for 4 Pages */
     .spread-wrapper {
       display: flex;
       flex-direction: column;
@@ -40,12 +40,17 @@
       gap: 10px;
     }
 
-    .spread-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: flex-start;
-      gap: 12px;
+    .spread-grid-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      justify-items: center;
+    }
+
+    @media (min-width: 720px) {
+      .spread-grid-4 {
+        grid-template-columns: 1fr 1fr;
+      }
     }
 
     .spread-page-card {
@@ -85,8 +90,8 @@
     .mini-viewport {
       position: relative;
       overflow: hidden;
-      width: 310px;
-      height: 440px;
+      width: 290px;
+      height: 412px;
     }
 
     .mini-scaler {
@@ -99,81 +104,79 @@
       background: #ffffff;
     }
 
-    /* --- AUTOGRAPH BOOK 2-PAGE SPREAD STYLES --- */
+    /* --- 4-PAGE AUTOGRAPH BOOK STYLES --- */
     .ab-body {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 2mm;
+      gap: 3mm;
     }
 
-    /* 1-Line Header Bar */
     .ab-header-bar {
       display: grid;
-      grid-template-columns: 28mm 1fr 38mm;
-      gap: 2mm;
-      border: 0.6pt solid var(--rule-line);
+      grid-template-columns: 30mm 1fr 40mm;
+      gap: 2.5mm;
+      border: 0.7pt solid var(--rule-line);
       background-color: var(--tint-bg);
-      border-radius: 4px;
-      padding: 1.2mm 2mm;
+      border-radius: 5px;
+      padding: 2mm 2.5mm;
     }
 
     .ab-hb-field {
       display: flex;
       align-items: baseline;
-      gap: 1mm;
-      font-size: 6.4pt;
+      gap: 1.2mm;
+      font-size: 7pt;
       font-weight: 700;
       color: var(--primary-ink);
     }
 
     .ab-hb-line {
       flex: 1;
-      border-bottom: 0.55pt solid var(--rule-line);
-      height: 3.4mm;
+      border-bottom: 0.6pt solid var(--rule-line);
+      height: 4.5mm;
     }
 
-    /* Life Verse / Motto Banner */
     .ab-motto-box {
-      border: 0.8pt solid var(--accent-ink);
+      border: 0.9pt solid var(--accent-ink);
       background-color: var(--tint-bg);
-      border-radius: 5px;
-      padding: 1.5mm 2.5mm 1.8mm 2.5mm;
+      border-radius: 6px;
+      padding: 2mm 3mm 2.5mm 3mm;
     }
 
     .ab-motto-label {
-      font-size: 6pt;
+      font-size: 6.8pt;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       color: var(--accent-ink);
-      margin-bottom: 0.6mm;
+      margin-bottom: 1mm;
     }
 
     .ab-motto-line {
-      border-bottom: 0.55pt dashed var(--rule-line);
-      height: 5.5mm;
+      border-bottom: 0.6pt dashed var(--rule-line);
+      height: 7.5mm;
       width: 100%;
     }
 
     .ab-section-title {
       display: flex;
       align-items: center;
-      gap: 1.5mm;
+      gap: 1.8mm;
       background-color: var(--header-bg);
       color: var(--primary-ink);
-      font-size: 6.8pt;
+      font-size: 7.6pt;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      padding: 0.9mm 2mm;
+      padding: 1.3mm 2.5mm;
       border-radius: 4px;
-      border-left: 2.5pt solid var(--accent-ink);
+      border-left: 3pt solid var(--accent-ink);
     }
 
     .ab-section-title .doodle-mini {
-      width: 3.2mm;
-      height: 3.2mm;
+      width: 3.5mm;
+      height: 3.5mm;
       color: var(--accent-ink);
       display: inline-flex;
       align-items: center;
@@ -189,105 +192,112 @@
       display: none;
     }
 
-    /* Compact Prompt Lists */
     .ab-list {
       display: flex;
       flex-direction: column;
-      gap: 1.4mm;
+      gap: 2.2mm;
     }
 
     .ab-row {
       display: flex;
       flex-direction: column;
-      border: 0.6pt solid var(--rule-line);
+      border: 0.65pt solid var(--rule-line);
       background-color: #ffffff;
-      border-radius: 4px;
-      padding: 0.9mm 1.8mm 1.1mm 1.8mm;
-    }
-
-    .ab-row-inline {
-      display: flex;
-      align-items: baseline;
-      gap: 1.5mm;
-      border: 0.6pt solid var(--rule-line);
-      background-color: #ffffff;
-      border-radius: 4px;
-      padding: 1.1mm 1.8mm;
-      min-height: 7.4mm;
+      border-radius: 5px;
+      padding: 1.5mm 2.5mm 2mm 2.5mm;
     }
 
     .ab-q {
-      font-size: 6.4pt;
+      font-size: 7.2pt;
       font-weight: 700;
       color: var(--primary-ink);
-      white-space: nowrap;
+      margin-bottom: 0.8mm;
     }
 
     .ab-line {
-      flex: 1;
-      border-bottom: 0.55pt dashed var(--rule-line);
-      height: 4.5mm;
+      border-bottom: 0.6pt dashed var(--rule-line);
+      height: 7.2mm;
       width: 100%;
     }
 
     .ab-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1.4mm 2mm;
+      gap: 2mm 2.5mm;
     }
 
     .ab-colors-inline {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 2mm;
+      gap: 3mm;
       width: 100%;
-      margin-top: 0.6mm;
     }
 
     .ab-color-slot {
       display: flex;
       align-items: baseline;
-      gap: 1mm;
-      font-size: 6pt;
+      gap: 1.2mm;
+      font-size: 7pt;
       font-weight: 700;
       color: var(--accent-ink);
     }
 
-    /* 3 Mini Boxes Row (22mm tall) */
-    .ab-mini-boxes {
+    .ab-color-slot .ab-line {
+      height: 6mm;
+    }
+
+    /* Page 4: Big Doodle/Emoji/Time Capsule Boxes */
+    .ab-mini-grid-top {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2mm;
-      height: 22mm;
+      grid-template-columns: 1fr 1fr;
+      gap: 3mm;
+      height: 58mm;
     }
 
     .ab-mini-box {
-      border: 0.75pt solid var(--primary-ink);
-      border-radius: 5px;
+      border: 0.85pt solid var(--primary-ink);
+      border-radius: 6px;
       background-color: #ffffff;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
+    .ab-mini-box.wide {
+      height: 36mm;
+    }
+
     .ab-mini-head {
       background-color: var(--header-bg);
       color: var(--primary-ink);
-      font-size: 5.5pt;
+      font-size: 6.6pt;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.25px;
+      letter-spacing: 0.4px;
       text-align: center;
-      padding: 0.9mm 0.8mm;
-      border-bottom: 0.6pt solid var(--rule-line);
-      line-height: 1.1;
+      padding: 1.3mm 1.5mm;
+      border-bottom: 0.65pt solid var(--rule-line);
     }
 
-    /* 1/4-Page Testimonial Box (~48mm tall) */
+    .ab-mini-lines {
+      flex: 1;
+      padding: 1mm 2.8mm 2mm 2.8mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .ab-mini-line {
+      border-bottom: 0.55pt dashed var(--rule-line);
+      flex: 1;
+      width: 100%;
+    }
+
+    /* Page 4: Generous 1/4+ Page Testimonial Box */
     .ab-testimonial-box {
-      margin-top: auto;
-      height: 48mm;
-      border: 1pt solid var(--primary-ink);
+      flex: 1;
+      min-height: 68mm;
+      border: 1.1pt solid var(--primary-ink);
       border-radius: 6px;
       background-color: var(--tint-bg);
       display: flex;
@@ -298,54 +308,53 @@
     .ab-test-head {
       background-color: var(--header-bg);
       color: var(--primary-ink);
-      font-size: 6.8pt;
+      font-size: 7.4pt;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       text-align: center;
-      padding: 1.2mm;
+      padding: 1.5mm;
       border-bottom: 0.7pt solid var(--rule-line);
     }
 
     .ab-test-lines {
       flex: 1;
-      padding: 1.5mm 2.8mm 0.5mm 2.8mm;
+      padding: 1.5mm 3mm 1mm 3mm;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
 
     .ab-test-line {
-      border-bottom: 0.55pt dashed var(--rule-line);
+      border-bottom: 0.6pt dashed var(--rule-line);
       flex: 1;
       width: 100%;
     }
 
     .ab-sig-row {
       display: grid;
-      grid-template-columns: 1fr 28mm;
-      gap: 4mm;
-      padding: 2mm 2.8mm 1.5mm 2.8mm;
+      grid-template-columns: 1fr 34mm;
+      gap: 5mm;
+      padding: 3mm 3.5mm 2mm 3.5mm;
       align-items: end;
       background: #ffffff;
-      border-top: 0.6pt solid var(--rule-line);
+      border-top: 0.65pt solid var(--rule-line);
     }
 
     .ab-sig-label {
-      font-size: 5.6pt;
+      font-size: 6.2pt;
       font-weight: 800;
       text-transform: uppercase;
       color: var(--accent-ink);
-      border-top: 0.6pt solid var(--rule-line);
-      padding-top: 0.6mm;
+      border-top: 0.65pt solid var(--rule-line);
+      padding-top: 0.8mm;
       text-align: center;
     }
 
     /* Print ONLY the active highlighted page at exact 148mm x 210mm */
     @media print {
-      .spread-row {
+      .spread-grid-4 {
         display: block !important;
-        gap: 0 !important;
       }
 
       .spread-page-card {
@@ -383,7 +392,7 @@
   <header class="studio-topbar">
     <div class="topbar-header">
       <a href="index.html" class="home-link">← Templates</a>
-      <span class="template-badge">Autograph Book</span>
+      <span class="template-badge">Autograph Book (4 Pages)</span>
       <div class="topbar-actions">
         <button type="button" id="tray-toggle-btn" class="tray-toggle-btn">Tray Guide ▾</button>
         <button type="button" id="print-btn" class="print-btn">Print A5</button>
@@ -394,8 +403,10 @@
       <div class="vibe-field">
         <label for="side-select">Page to Print</label>
         <select id="side-select">
-          <option value="left">Page 1 (Favorites &amp; School)</option>
-          <option value="right">Page 2 (Dreams &amp; Testimonial)</option>
+          <option value="p1">Page 1 (Left — Favorites &amp; Awards)</option>
+          <option value="p2">Page 2 (Right — Highlights &amp; Imagination)</option>
+          <option value="p3">Page 3 (Left — Island &amp; Time Machine)</option>
+          <option value="p4">Page 4 (Right — Doodles &amp; Testimonial)</option>
         </select>
       </div>
       <div class="vibe-field">
@@ -425,38 +436,35 @@
 
   <main class="workspace" style="max-width: 1180px;">
     <div class="spread-wrapper">
-      <div class="spread-row">
+      <div class="spread-grid-4">
 
-        <!-- Page 1 (Left) -->
-        <div class="spread-page-card active-print" id="card-left" title="Click to select Page 1 for printing">
+        <!-- PAGE 1 (Left) -->
+        <div class="spread-page-card active-print" id="card-p1" title="Click to select Page 1 for printing">
           <span class="spread-badge">Selected to Print</span>
           <div class="mini-viewport">
-            <div class="mini-scaler" id="scaler-left">
-              <div class="sheet layout-left" id="sheet-left">
+            <div class="mini-scaler" id="scaler-p1">
+              <div class="sheet layout-left">
                 <div class="sheet-header">
                   <div class="sheet-title-group">
                     <div class="doodle-corner" data-doodle-slot="corner"></div>
                     <div class="sheet-title">Autograph Book</div>
                   </div>
-                  <div class="sheet-subtitle">All About My Friend</div>
+                  <div class="sheet-subtitle">Page 1 of 4 • About Me</div>
                 </div>
 
                 <div class="ab-body">
-                  <!-- Header (1 Line) -->
                   <div class="ab-header-bar">
                     <div class="ab-hb-field">Date:<span class="ab-hb-line"></span></div>
                     <div class="ab-hb-field">Name:<span class="ab-hb-line"></span></div>
                     <div class="ab-hb-field">School:<span class="ab-hb-line"></span></div>
                   </div>
 
-                  <!-- Life Verse / Motto -->
                   <div class="ab-motto-box">
                     <div class="ab-motto-label">✦ My Life Verse / Motto</div>
                     <div class="ab-motto-line"></div>
                     <div class="ab-motto-line"></div>
                   </div>
 
-                  <!-- Favorites & Canteen -->
                   <div class="ab-section-title">
                     <span class="doodle-mini" data-doodle-slot="divider"></span>
                     <span>Favorites &amp; Canteen</span>
@@ -470,21 +478,24 @@
                         <div class="ab-color-slot">3.<span class="ab-line"></span></div>
                       </div>
                     </div>
-                    <div class="ab-row-inline">
+                    <div class="ab-row">
                       <span class="ab-q">One snack for life:</span>
-                      <span class="ab-line"></span>
+                      <div class="ab-line"></div>
                     </div>
-                    <div class="ab-row-inline">
+                    <div class="ab-row">
+                      <span class="ab-q">Canteen must-buy:</span>
+                      <div class="ab-line"></div>
+                    </div>
+                    <div class="ab-row">
                       <span class="ab-q">₱50 ultimate snack combo:</span>
-                      <span class="ab-line"></span>
+                      <div class="ab-line"></div>
                     </div>
-                    <div class="ab-row-inline">
+                    <div class="ab-row">
                       <span class="ab-q">Most-used emoji:</span>
-                      <span class="ab-line"></span>
+                      <div class="ab-line"></div>
                     </div>
                   </div>
 
-                  <!-- Teacher Awards (2x2 Grid) -->
                   <div class="ab-section-title">
                     <span class="doodle-mini" data-doodle-slot="divider"></span>
                     <span>Teacher Awards (Name Only)</span>
@@ -507,27 +518,9 @@
                       <div class="ab-line"></div>
                     </div>
                   </div>
-
-                  <!-- School Year Highlights -->
-                  <div class="ab-section-title">
-                    <span class="doodle-mini" data-doodle-slot="divider"></span>
-                    <span>School Year Highlights</span>
-                  </div>
-                  <div class="ab-list" style="flex: 1;">
-                    <div class="ab-row" style="flex: 1;">
-                      <span class="ab-q">Funniest thing in class / said by a classmate:</span>
-                      <div class="ab-line"></div>
-                      <div class="ab-line"></div>
-                    </div>
-                    <div class="ab-row" style="flex: 1;">
-                      <span class="ab-q">Favorite school event (Family Day, UN, Intrams):</span>
-                      <div class="ab-line"></div>
-                      <div class="ab-line"></div>
-                    </div>
-                    <div class="ab-row" style="flex: 1;">
-                      <span class="ab-q">One nice word for the book owner:</span>
-                      <div class="ab-line"></div>
-                    </div>
+                  <div class="ab-row">
+                    <span class="ab-q">Secretly a superhero:</span>
+                    <div class="ab-line"></div>
                   </div>
                 </div>
               </div>
@@ -535,34 +528,55 @@
           </div>
         </div>
 
-        <!-- Page 2 (Right) -->
-        <div class="spread-page-card" id="card-right" title="Click to select Page 2 for printing">
+        <!-- PAGE 2 (Right) -->
+        <div class="spread-page-card" id="card-p2" title="Click to select Page 2 for printing">
           <span class="spread-badge">Selected to Print</span>
           <div class="mini-viewport">
-            <div class="mini-scaler" id="scaler-right">
-              <div class="sheet layout-right" id="sheet-right">
+            <div class="mini-scaler" id="scaler-p2">
+              <div class="sheet layout-right">
                 <div class="sheet-header">
                   <div class="sheet-title-group">
                     <div class="doodle-corner" data-doodle-slot="corner"></div>
-                    <div class="sheet-title">Dreams &amp; Notes</div>
+                    <div class="sheet-title">Highlights &amp; Imagination</div>
                   </div>
-                  <div class="sheet-subtitle">Testimonial Page</div>
+                  <div class="sheet-subtitle">Page 2 of 4</div>
                 </div>
 
                 <div class="ab-body">
-                  <!-- If I Were / Imagination -->
+                  <div class="ab-section-title">
+                    <span class="doodle-mini" data-doodle-slot="divider"></span>
+                    <span>School Year Highlights</span>
+                  </div>
+                  <div class="ab-list">
+                    <div class="ab-row">
+                      <span class="ab-q">Funniest thing in class / said by a classmate:</span>
+                      <div class="ab-line"></div>
+                      <div class="ab-line"></div>
+                    </div>
+                    <div class="ab-row">
+                      <span class="ab-q">Favorite school event (Family Day, UN, Intrams):</span>
+                      <div class="ab-line"></div>
+                      <div class="ab-line"></div>
+                    </div>
+                    <div class="ab-row">
+                      <span class="ab-q">One nice word for the book owner:</span>
+                      <div class="ab-line"></div>
+                    </div>
+                  </div>
+
                   <div class="ab-section-title">
                     <span class="doodle-mini" data-doodle-slot="divider"></span>
                     <span>If I Were / Imagination</span>
                   </div>
-                  <div class="ab-list">
-                    <div class="ab-row-inline">
+                  <div class="ab-list" style="flex: 1;">
+                    <div class="ab-row">
                       <span class="ab-q">Ice cream flavor &amp; why:</span>
-                      <span class="ab-line"></span>
+                      <div class="ab-line"></div>
+                      <div class="ab-line"></div>
                     </div>
-                    <div class="ab-row-inline">
+                    <div class="ab-row">
                       <span class="ab-q">Dream pet (real or mythical):</span>
-                      <span class="ab-line"></span>
+                      <div class="ab-line"></div>
                     </div>
                     <div class="ab-grid-2">
                       <div class="ab-row">
@@ -574,71 +588,136 @@
                         <div class="ab-line"></div>
                       </div>
                     </div>
-                    <div class="ab-grid-2">
-                      <div class="ab-row">
-                        <span class="ab-q">Cartoon swap (1 week):</span>
-                        <div class="ab-line"></div>
-                      </div>
-                      <div class="ab-row">
-                        <span class="ab-q">Secret talent:</span>
-                        <div class="ab-line"></div>
-                      </div>
+                    <div class="ab-row">
+                      <span class="ab-q">Cartoon character swap (1 week):</span>
+                      <div class="ab-line"></div>
+                    </div>
+                    <div class="ab-row">
+                      <span class="ab-q">Treasure chest in the garden — what's inside?</span>
+                      <div class="ab-line"></div>
+                      <div class="ab-line"></div>
+                    </div>
+                    <div class="ab-row">
+                      <span class="ab-q">Secret talent:</span>
+                      <div class="ab-line"></div>
                     </div>
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-                  <!-- Desert Island -->
+        <!-- PAGE 3 (Left) -->
+        <div class="spread-page-card" id="card-p3" title="Click to select Page 3 for printing">
+          <span class="spread-badge">Selected to Print</span>
+          <div class="mini-viewport">
+            <div class="mini-scaler" id="scaler-p3">
+              <div class="sheet layout-left">
+                <div class="sheet-header">
+                  <div class="sheet-title-group">
+                    <div class="doodle-corner" data-doodle-slot="corner"></div>
+                    <div class="sheet-title">Adventures &amp; Future</div>
+                  </div>
+                  <div class="sheet-subtitle">Page 3 of 4</div>
+                </div>
+
+                <div class="ab-body">
                   <div class="ab-section-title">
                     <span class="doodle-mini" data-doodle-slot="divider"></span>
                     <span>Desert Island</span>
                   </div>
                   <div class="ab-list">
                     <div class="ab-row">
-                      <span class="ab-q">3 things to bring + 1 character helper:</span>
+                      <span class="ab-q">3 things to bring:</span>
+                      <div class="ab-colors-inline">
+                        <div class="ab-color-slot">1.<span class="ab-line"></span></div>
+                        <div class="ab-color-slot">2.<span class="ab-line"></span></div>
+                        <div class="ab-color-slot">3.<span class="ab-line"></span></div>
+                      </div>
+                    </div>
+                    <div class="ab-row">
+                      <span class="ab-q">Book / movie character helper:</span>
                       <div class="ab-line"></div>
                     </div>
                   </div>
 
-                  <!-- Time Machine & Summer -->
                   <div class="ab-section-title">
                     <span class="doodle-mini" data-doodle-slot="divider"></span>
                     <span>Time Machine &amp; Summer</span>
                   </div>
-                  <div class="ab-grid-2">
+                  <div class="ab-list" style="flex: 1;">
                     <div class="ab-row">
                       <span class="ab-q">Time machine destination:</span>
+                      <div class="ab-line"></div>
                       <div class="ab-line"></div>
                     </div>
                     <div class="ab-row">
                       <span class="ab-q">Want to invent:</span>
                       <div class="ab-line"></div>
+                      <div class="ab-line"></div>
                     </div>
                     <div class="ab-row">
-                      <span class="ab-q">First thing on summer break:</span>
+                      <span class="ab-q">First thing to do on summer break:</span>
+                      <div class="ab-line"></div>
+                      <div class="ab-line"></div>
+                    </div>
+                    <div class="ab-row">
+                      <span class="ab-q">PH vacation spot:</span>
+                      <div class="ab-line"></div>
                       <div class="ab-line"></div>
                     </div>
                     <div class="ab-row">
                       <span class="ab-q">Where we'll be in 5 years:</span>
                       <div class="ab-line"></div>
+                      <div class="ab-line"></div>
                     </div>
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-                  <!-- 3 Little Boxes Row -->
-                  <div class="ab-mini-boxes">
+        <!-- PAGE 4 (Right) -->
+        <div class="spread-page-card" id="card-p4" title="Click to select Page 4 for printing">
+          <span class="spread-badge">Selected to Print</span>
+          <div class="mini-viewport">
+            <div class="mini-scaler" id="scaler-p4">
+              <div class="sheet layout-right">
+                <div class="sheet-header">
+                  <div class="sheet-title-group">
+                    <div class="doodle-corner" data-doodle-slot="corner"></div>
+                    <div class="sheet-title">Doodles &amp; Testimonial</div>
+                  </div>
+                  <div class="sheet-subtitle">Page 4 of 4</div>
+                </div>
+
+                <div class="ab-body">
+                  <div class="ab-mini-grid-top">
                     <div class="ab-mini-box">
                       <div class="ab-mini-head">My Favorite Outfit (Doodle)</div>
                     </div>
                     <div class="ab-mini-box">
                       <div class="ab-mini-head">Finish-the-Year Mood Emoji</div>
                     </div>
-                    <div class="ab-mini-box">
-                      <div class="ab-mini-head">Time Capsule Note to Future Me</div>
+                  </div>
+
+                  <div class="ab-mini-box wide">
+                    <div class="ab-mini-head">Time Capsule Note to Future Me</div>
+                    <div class="ab-mini-lines">
+                      <div class="ab-mini-line"></div>
+                      <div class="ab-mini-line"></div>
+                      <div class="ab-mini-line"></div>
+                      <div class="ab-mini-line"></div>
                     </div>
                   </div>
 
-                  <!-- 1/4-Page Testimonial Box -->
                   <div class="ab-testimonial-box">
                     <div class="ab-test-head">Testimonial / Message For You</div>
                     <div class="ab-test-lines">
+                      <div class="ab-test-line"></div>
+                      <div class="ab-test-line"></div>
                       <div class="ab-test-line"></div>
                       <div class="ab-test-line"></div>
                       <div class="ab-test-line"></div>
@@ -690,13 +769,10 @@
   <script src="shared.js?v=6"></script>
   <script>
     const FEED_PREF_KEY = "journal_studio_monthly_feed_v1";
+    const pages = ["p1", "p2", "p3", "p4"];
 
     const sideSelect = document.getElementById("side-select");
     const feedSelect = document.getElementById("feed-select");
-    const cardLeft = document.getElementById("card-left");
-    const cardRight = document.getElementById("card-right");
-    const sheetLeft = document.getElementById("sheet-left");
-    const sheetRight = document.getElementById("sheet-right");
 
     const guideHeader = document.getElementById("guide-header");
     const guideModel = document.getElementById("guide-model");
@@ -711,25 +787,29 @@
     }
 
     function scaleSpreadPreviews() {
-      const scalerL = document.getElementById("scaler-left");
-      const scalerR = document.getElementById("scaler-right");
-      const natW = scalerL.offsetWidth;
-      const natH = scalerL.offsetHeight;
+      const sample = document.getElementById("scaler-p1");
+      const natW = sample.offsetWidth;
+      const natH = sample.offsetHeight;
       if (!natW || !natH) return;
 
-      const targetW = window.innerWidth >= 860 ? 310 : Math.min(window.innerWidth - 36, 360);
+      const targetW = window.innerWidth >= 860 ? 290 : Math.min(window.innerWidth - 36, 360);
       const scale = targetW / natW;
       const targetH = Math.round(natH * scale);
 
-      [scalerL, scalerR].forEach((sc) => {
-        sc.style.transform = `scale(${scale})`;
-        sc.parentElement.style.width = `${Math.round(natW * scale)}px`;
-        sc.parentElement.style.height = `${targetH}px`;
+      pages.forEach((p) => {
+        const sc = document.getElementById(`scaler-${p}`);
+        if (sc) {
+          sc.style.transform = `scale(${scale})`;
+          sc.parentElement.style.width = `${Math.round(natW * scale)}px`;
+          sc.parentElement.style.height = `${targetH}px`;
+        }
       });
     }
 
     function updateTrayGuide() {
-      const side = sideSelect.value;
+      const p = sideSelect.value;
+      const isRightPage = p === "p2" || p === "p4";
+      const pageLabel = p === "p1" ? "Page 1 (Left)" : p === "p2" ? "Page 2 (Right)" : p === "p3" ? "Page 3 (Left)" : "Page 4 (Right)";
       const feed = feedSelect.value;
 
       if (feed === "rear") {
@@ -738,10 +818,10 @@
         feedDirection.textContent = "▼ TOP FEEDS IN DOWNWARD ▼";
         paperFaceText.innerHTML = `PRINT SIDE<br><strong>FACE UP</strong>`;
 
-        if (side === "right") {
+        if (isRightPage) {
           visualHoles.className = "punch-hole-column holes-right";
           trayInstructions.innerHTML = `
-            For <strong>Page 2 / Right (Rear Slot)</strong>:<br>
+            For <strong>${pageLabel} (Rear Slot)</strong>:<br>
             1. Stand <strong>behind</strong> the printer.<br>
             2. Insert <strong>1 sheet</strong> with print side <strong>FACE UP</strong>.<br>
             3. Punched holes go on your <strong>RIGHT</strong> edge.<br>
@@ -750,7 +830,7 @@
         } else {
           visualHoles.className = "punch-hole-column holes-left";
           trayInstructions.innerHTML = `
-            For <strong>Page 1 / Left (Rear Slot)</strong>:<br>
+            For <strong>${pageLabel} (Rear Slot)</strong>:<br>
             1. Stand <strong>behind</strong> the printer.<br>
             2. Insert <strong>1 sheet</strong> with print side <strong>FACE UP</strong>.<br>
             3. Punched holes go on your <strong>LEFT</strong> edge.<br>
@@ -763,10 +843,10 @@
         feedDirection.textContent = "▲ TOP FEEDS IN FIRST ▲";
         paperFaceText.innerHTML = `PRINT SIDE<br><strong>FACE DOWN</strong>`;
 
-        if (side === "right") {
+        if (isRightPage) {
           visualHoles.className = "punch-hole-column holes-right";
           trayInstructions.innerHTML = `
-            For <strong>Page 2 / Right (13.5mm Left Gutter)</strong>:<br>
+            For <strong>${pageLabel} (13.5mm Left Gutter)</strong>:<br>
             1. Place A5 sheet <strong>Face-Down</strong>.<br>
             2. Punched holes go on the <strong>RIGHT</strong> in tray.<br>
             3. Top of page feeds in towards the back.
@@ -774,7 +854,7 @@
         } else {
           visualHoles.className = "punch-hole-column holes-left";
           trayInstructions.innerHTML = `
-            For <strong>Page 1 / Left (13.5mm Right Gutter)</strong>:<br>
+            For <strong>${pageLabel} (13.5mm Right Gutter)</strong>:<br>
             1. Place A5 sheet <strong>Face-Down</strong>.<br>
             2. Punched holes go on the <strong>LEFT</strong> in tray.<br>
             3. Top of page feeds in towards the back.
@@ -784,28 +864,25 @@
     }
 
     function syncActiveCard() {
-      const side = sideSelect.value;
-      cardLeft.classList.toggle("active-print", side === "left");
-      cardRight.classList.toggle("active-print", side === "right");
-
-      sheetLeft.classList.remove("layout-right", "layout-even");
-      sheetLeft.classList.add("layout-left");
-
-      sheetRight.classList.remove("layout-left", "layout-even");
-      sheetRight.classList.add("layout-right");
-
+      const active = pages.includes(sideSelect.value) ? sideSelect.value : "p1";
+      pages.forEach((p) => {
+        const card = document.getElementById(`card-${p}`);
+        if (card) card.classList.toggle("active-print", p === active);
+      });
       updateTrayGuide();
     }
 
-    cardLeft.addEventListener("click", () => {
-      sideSelect.value = "left";
-      sideSelect.dispatchEvent(new Event("change"));
-    });
-    cardRight.addEventListener("click", () => {
-      sideSelect.value = "right";
-      sideSelect.dispatchEvent(new Event("change"));
+    pages.forEach((p) => {
+      const card = document.getElementById(`card-${p}`);
+      if (card) {
+        card.addEventListener("click", () => {
+          sideSelect.value = p;
+          syncActiveCard();
+        });
+      }
     });
 
+    sideSelect.addEventListener("change", syncActiveCard);
     feedSelect.addEventListener("change", () => {
       localStorage.setItem(FEED_PREF_KEY, feedSelect.value);
       updateTrayGuide();
@@ -817,7 +894,7 @@
     scaleSpreadPreviews();
 
     if (window.JournalStudio && typeof window.JournalStudio.init === "function") {
-      window.JournalStudio.init({ defaultSide: "left" });
+      window.JournalStudio.init({ defaultSide: "p1" });
     }
     syncActiveCard();
   </script>
