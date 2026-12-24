@@ -6,6 +6,11 @@
   <title>Big-Writing Monthly Calendar — Journal Studio</title>
   <link rel="stylesheet" href="shared.css?v=6">
   <style>
+    /* Hide the shared wide-border toggle on this page */
+    .even-margin-toggle {
+      display: none !important;
+    }
+
     .cal-controls-inline {
       display: inline-flex;
       flex-wrap: wrap;
@@ -21,6 +26,17 @@
       border-radius: 6px;
       background: #f9fafb;
       color: #111827;
+      cursor: pointer;
+    }
+
+    .cal-feed-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #374151;
     }
 
     .cal-tracker-toggle {
@@ -296,11 +312,14 @@
     </div>
 
     <div class="template-subbar">
-      <label class="even-margin-toggle">
-        <input type="checkbox" id="even-margins-checkbox">
-        Wide border on both sides (works on Left or Right)
-      </label>
       <div class="cal-controls-inline">
+        <label class="cal-feed-label">
+          Paper Feed:
+          <select id="feed-select" aria-label="Input Paper Tray">
+            <option value="tray">Bottom Tray (Standard)</option>
+            <option value="rear">Rear Single Feed (Thick Paper)</option>
+          </select>
+        </label>
         <select id="month-select" aria-label="Month"></select>
         <select id="year-select" aria-label="Year"></select>
         <label class="cal-tracker-toggle">
@@ -357,11 +376,11 @@
     </div>
 
     <aside class="guide-card mobile-collapsed" id="guide-card">
-      <div class="guide-header">Tray Loading Guide</div>
-      <div class="guide-printer-model">Brother DCP-T730DW (Standard Tray)</div>
+      <div class="guide-header" id="guide-header">Tray Loading Guide</div>
+      <div class="guide-printer-model" id="guide-model">Brother DCP-T730DW (Standard Tray)</div>
 
       <div class="tray-box">
-        <div class="feed-direction">▲ TOP FEEDS IN FIRST ▲</div>
+        <div class="feed-direction" id="feed-direction">▲ TOP FEEDS IN FIRST ▲</div>
         <div class="tray-clip-left"></div>
         <div class="tray-clip-right"></div>
 
@@ -372,7 +391,7 @@
             <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
             <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
           </div>
-          <div class="paper-face-text">
+          <div class="paper-face-text" id="paper-face-text">
             PRINT SIDE<br>
             <strong>FACE DOWN</strong>
           </div>
@@ -386,6 +405,7 @@
   <script src="vibes.js?v=2"></script>
   <script src="shared.js?v=6"></script>
   <script>
+    const FEED_PREF_KEY = "journal_studio_monthly_feed_v1";
     const months = [
       "January", "February", "March", "April", "May", "June",
       "July", "August", "September", "October", "November", "December"
@@ -394,7 +414,7 @@
     const monthSelect = document.getElementById("month-select");
     const yearSelect = document.getElementById("year-select");
     const sideSelect = document.getElementById("side-select");
-    const evenCheckbox = document.getElementById("even-margins-checkbox");
+    const feedSelect = document.getElementById("feed-select");
     const habitsToggle = document.getElementById("habits-toggle");
 
     const cardLeft = document.getElementById("card-left");
@@ -405,6 +425,19 @@
     const gridRight = document.getElementById("cal-grid-right");
     const titleLeft = document.getElementById("cal-title-left");
     const titleRight = document.getElementById("cal-title-right");
+
+    const guideHeader = document.getElementById("guide-header");
+    const guideModel = document.getElementById("guide-model");
+    const feedDirection = document.getElementById("feed-direction");
+    const paperFaceText = document.getElementById("paper-face-text");
+    const visualHoles = document.getElementById("visual-holes");
+    const trayInstructions = document.getElementById("tray-instructions");
+
+    // Restore last chosen input feed
+    const savedFeed = localStorage.getItem(FEED_PREF_KEY);
+    if (savedFeed === "rear" || savedFeed === "tray") {
+      feedSelect.value = savedFeed;
+    }
 
     const now = new Date();
     months.forEach((m, idx) => {
@@ -441,21 +474,74 @@
       });
     }
 
+    function updateTrayGuide() {
+      const side = sideSelect.value;
+      const feed = feedSelect.value;
+
+      if (feed === "rear") {
+        guideHeader.textContent = "Rear Manual Feed Guide";
+        guideModel.textContent = "Brother DCP-T730DW (Single Sheet Slot)";
+        feedDirection.textContent = "▼ TOP FEEDS IN DOWNWARD ▼";
+        paperFaceText.innerHTML = `PRINT SIDE<br><strong>FACE UP</strong>`;
+
+        if (side === "right") {
+          visualHoles.className = "punch-hole-column holes-left";
+          trayInstructions.innerHTML = `
+            For <strong>Right Page (Rear Slot)</strong>:<br>
+            1. Insert <strong>1 sheet</strong> into the back slot.<br>
+            2. Print side faces <strong>UP</strong> (toward you).<br>
+            3. Punched holes go on the <strong>LEFT</strong> edge.<br>
+            4. Slide paper guides snug against A5 edges.
+          `;
+        } else {
+          visualHoles.className = "punch-hole-column holes-right";
+          trayInstructions.innerHTML = `
+            For <strong>Left Page (Rear Slot)</strong>:<br>
+            1. Insert <strong>1 sheet</strong> into the back slot.<br>
+            2. Print side faces <strong>UP</strong> (toward you).<br>
+            3. Punched holes go on the <strong>RIGHT</strong> edge.<br>
+            4. Slide paper guides snug against A5 edges.
+          `;
+        }
+      } else {
+        guideHeader.textContent = "Tray Loading Guide";
+        guideModel.textContent = "Brother DCP-T730DW (Standard Tray)";
+        feedDirection.textContent = "▲ TOP FEEDS IN FIRST ▲";
+        paperFaceText.innerHTML = `PRINT SIDE<br><strong>FACE DOWN</strong>`;
+
+        if (side === "right") {
+          visualHoles.className = "punch-hole-column holes-right";
+          trayInstructions.innerHTML = `
+            For <strong>Right Page (13.5mm Left Gutter)</strong>:<br>
+            1. Place A5 sheet <strong>Face-Down</strong>.<br>
+            2. Punched holes go on the <strong>RIGHT</strong> in tray.<br>
+            3. Top of page feeds in towards the back.
+          `;
+        } else {
+          visualHoles.className = "punch-hole-column holes-left";
+          trayInstructions.innerHTML = `
+            For <strong>Left Page (13.5mm Right Gutter)</strong>:<br>
+            1. Place A5 sheet <strong>Face-Down</strong>.<br>
+            2. Punched holes go on the <strong>LEFT</strong> in tray.<br>
+            3. Top of page feeds in towards the back.
+          `;
+        }
+      }
+    }
+
     function syncActiveCard() {
       const side = sideSelect.value;
       cardLeft.classList.toggle("active-print", side === "left");
       cardRight.classList.toggle("active-print", side === "right");
 
-      const even = evenCheckbox.checked;
-      sheetLeft.classList.remove("layout-left", "layout-right", "layout-even");
-      sheetRight.classList.remove("layout-left", "layout-right", "layout-even");
-      if (even) {
-        sheetLeft.classList.add("layout-even");
-        sheetRight.classList.add("layout-even");
-      } else {
-        sheetLeft.classList.add("layout-left");
-        sheetRight.classList.add("layout-right");
-      }
+      // Keep exact asymmetric gutters (8mm outer / 13.5mm inner)
+      sheetLeft.classList.remove("layout-right", "layout-even");
+      sheetLeft.classList.add("layout-left");
+
+      sheetRight.classList.remove("layout-left", "layout-even");
+      sheetRight.classList.add("layout-right");
+
+      updateTrayGuide();
     }
 
     function buildHalfGrid(container, headers, dayStart, dayEnd, year, month, isRight) {
@@ -538,6 +624,11 @@
       sideSelect.dispatchEvent(new Event("change"));
     });
 
+    feedSelect.addEventListener("change", () => {
+      localStorage.setItem(FEED_PREF_KEY, feedSelect.value);
+      updateTrayGuide();
+    });
+
     habitsToggle.addEventListener("change", () => {
       sheetLeft.classList.toggle("show-habits", habitsToggle.checked);
       sheetRight.classList.toggle("show-habits", habitsToggle.checked);
@@ -545,7 +636,6 @@
 
     monthSelect.addEventListener("change", renderSpread);
     yearSelect.addEventListener("change", renderSpread);
-    evenCheckbox.addEventListener("change", syncActiveCard);
 
     window.addEventListener("bujo:vibechange", syncActiveCard);
     window.addEventListener("resize", scaleSpreadPreviews);
@@ -556,6 +646,8 @@
     if (window.JournalStudio && typeof window.JournalStudio.init === "function") {
       window.JournalStudio.init({ defaultSide: "left" });
     }
+    // Re-apply feed guide after shared.js initializes
+    updateTrayGuide();
   </script>
 </body>
 </html>
