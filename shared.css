@@ -302,6 +302,15 @@ body {
   display: block;
 }
 
+/* Let theme backdrop peek softly through writing/tracker boxes */
+.sheet .mood-cell,
+.sheet .ref-box,
+.sheet .ref-dotgrid,
+.sheet .cal-cell,
+.sheet .cal-notes-col {
+  background-color: rgba(255, 255, 255, 0.72) !important;
+}
+
 /* Left Page: 8mm Left Outer, 13.5mm Right Inner (Binder Holes) */
 .sheet.layout-left {
   padding: 10mm 13.5mm 9mm 8mm;
@@ -527,4 +536,15 @@ body {
     margin: 0 !important;
     box-shadow: none !important;
   }
+}
+
+/* True Vector 5mm Dot Grid (replaces blurry/stretched radial-gradient in print) */
+.sheet .cal-notes-col,
+.sheet .ref-dotgrid,
+.sheet .ab-doodle-box {
+  background-color: rgba(255, 255, 255, 0.72) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5mm' height='5mm' viewBox='0 0 5 5'%3E%3Ccircle cx='2.5' cy='2.5' r='0.22' fill='%239ca3af'/%3E%3C/svg%3E") !important;
+  background-size: 5mm 5mm !important;
+  background-position: 0 0 !important;
+  background-repeat: repeat !important;
 }
