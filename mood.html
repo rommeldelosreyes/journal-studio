@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood Tracker Spread — Journal Studio</title>
+  <link rel="stylesheet" href="shared.css?v=6">
+  <style>
+    /* Hide the shared wide-border toggle on this page */
+    .even-margin-toggle {
+      display: none !important;
+    }
+
+    .cal-controls-inline {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cal-controls-inline select {
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #f9fafb;
+      color: #111827;
+      cursor: pointer;
+    }
+
+    .cal-feed-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    /* Side-by-Side Spread Preview Container */
+    .spread-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .spread-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .spread-page-card {
+      position: relative;
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 4px;
+      border: 3px solid transparent;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .spread-page-card.active-print {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .spread-badge {
+      position: absolute;
+      top: -11px;
+      left: 12px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      z-index: 10;
+      display: none;
+    }
+
+    .spread-page-card.active-print .spread-badge {
+      display: inline-block;
+    }
+
+    .mini-viewport {
+      position: relative;
+      overflow: hidden;
+      width: 310px;
+      height: 440px;
+    }
+
+    .mini-scaler {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 148mm;
+      height: 210mm;
+      transform-origin: top left;
+      background: #ffffff;
+    }
+
+    /* --- LEFT PAGE: MOOD KEY + 31-DAY COLORING GRID --- */
+    .mood-key-box {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.5mm;
+      background-color: var(--tint-bg);
+      border: 0.7pt solid var(--rule-line);
+      border-radius: 5px;
+      padding: 1.8mm 2mm;
+      margin-bottom: 2.5mm;
+    }
+
+    .mood-key-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1mm;
+      font-size: 6.2pt;
+      font-weight: 800;
+      color: var(--primary-ink);
+      text-align: center;
+    }
+
+    .mood-swatch {
+      width: 7mm;
+      height: 7mm;
+      border-radius: 50%;
+      border: 0.9pt solid var(--primary-ink);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9pt;
+    }
+
+    .mood-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-auto-rows: 1fr;
+      gap: 2mm;
+      width: 100%;
+    }
+
+    .mood-cell {
+      border: 0.75pt solid var(--rule-line);
+      border-radius: 6px;
+      padding: 1.2mm 1.5mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+    }
+
+    .mood-cell-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mood-day-num {
+      font-size: 8.5pt;
+      font-weight: 800;
+      color: var(--primary-ink);
+      line-height: 1;
+    }
+
+    .mood-shape {
+      width: 10mm;
+      height: 10mm;
+      border: 0.8pt dashed var(--accent-ink);
+      border-radius: 50%;
+      background: #ffffff;
+      margin: auto 0;
+    }
+
+    .mood-note-line {
+      width: 100%;
+      border-bottom: 0.45pt dotted var(--rule-line);
+      height: 2mm;
+    }
+
+    /* --- RIGHT PAGE: HIGHLIGHTS & DOODLE REFLECTIONS --- */
+    .ref-section-title {
+      display: flex;
+      align-items: center;
+      gap: 1.5mm;
+      background-color: var(--header-bg);
+      color: var(--primary-ink);
+      font-size: 7.2pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 1.2mm 2.2mm;
+      border-radius: 4px;
+      border-left: 2.5pt solid var(--accent-ink);
+      margin-bottom: 1.8mm;
+    }
+
+    .ref-box {
+      border: 0.7pt solid var(--rule-line);
+      border-radius: 5px;
+      background: #ffffff;
+      padding: 1.5mm 2.5mm;
+      margin-bottom: 3mm;
+    }
+
+    .ref-line {
+      border-bottom: 0.55pt dashed var(--rule-line);
+      height: 6.8mm;
+      width: 100%;
+    }
+
+    .ref-dotgrid {
+      flex: 1;
+      border: 0.8pt solid var(--primary-ink);
+      border-radius: 5px;
+      background-color: #ffffff;
+      background-image: radial-gradient(circle, var(--rule-line) 0.55pt, transparent 0.65pt);
+      background-size: 5mm 5mm;
+      background-position: 2.5mm 2.5mm;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ref-dotgrid-head {
+      background-color: var(--header-bg);
+      color: var(--primary-ink);
+      font-size: 6.4pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      text-align: center;
+      padding: 1.2mm;
+      border-bottom: 0.6pt solid var(--rule-line);
+    }
+
+    /* Print ONLY the active highlighted page at exact 148mm x 210mm */
+    @media print {
+      .spread-row {
+        display: block !important;
+        gap: 0 !important;
+      }
+
+      .spread-page-card {
+        display: none !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+
+      .spread-page-card.active-print {
+        display: block !important;
+      }
+
+      .spread-badge {
+        display: none !important;
+      }
+
+      .mini-viewport {
+        width: 148mm !important;
+        height: 210mm !important;
+        overflow: visible !important;
+      }
+
+      .mini-scaler {
+        position: static !important;
+        transform: none !important;
+        width: 148mm !important;
+        height: 210mm !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="studio-topbar">
+    <div class="topbar-header">
+      <a href="index.html" class="home-link">← Templates</a>
+      <span class="template-badge">Mood Tracker Spread</span>
+      <div class="topbar-actions">
+        <button type="button" id="tray-toggle-btn" class="tray-toggle-btn">Tray Guide ▾</button>
+        <button type="button" id="print-btn" class="print-btn">Print A5</button>
+      </div>
+    </div>
+
+    <div class="vibe-controls">
+      <div class="vibe-field">
+        <label for="side-select">Page to Print</label>
+        <select id="side-select">
+          <option value="left">Left Page (Mood Grid)</option>
+          <option value="right">Right Page (Highlights)</option>
+        </select>
+      </div>
+      <div class="vibe-field">
+        <label for="font-select">Font Vibe</label>
+        <select id="font-select"></select>
+      </div>
+      <div class="vibe-field">
+        <label for="palette-select">Color Palette</label>
+        <select id="palette-select"></select>
+      </div>
+      <div class="vibe-field">
+        <label for="doodle-select">Corner Doodles</label>
+        <select id="doodle-select"></select>
+      </div>
+    </div>
+
+    <div class="template-subbar">
+      <div class="cal-controls-inline">
+        <label class="cal-feed-label">
+          Paper Feed:
+          <select id="feed-select" aria-label="Input Paper Tray">
+            <option value="tray">Bottom Tray (Standard)</option>
+            <option value="rear">Rear Single Feed (Thick Paper)</option>
+          </select>
+        </label>
+        <select id="month-select" aria-label="Month"></select>
+        <select id="year-select" aria-label="Year"></select>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace" style="max-width: 1180px;">
+    <div class="spread-wrapper">
+      <div class="spread-row">
+
+        <!-- Left Page: Color-In Mood Grid -->
+        <div class="spread-page-card active-print" id="card-left" title="Click to select Left Page for printing">
+          <span class="spread-badge">Selected to Print</span>
+          <div class="mini-viewport">
+            <div class="mini-scaler" id="scaler-left">
+              <div class="sheet layout-left" id="sheet-left">
+                <div class="sheet-header">
+                  <div class="sheet-title-group">
+                    <div class="doodle-corner" data-doodle-slot="corner"></div>
+                    <div class="sheet-title" id="mood-title-left">December 2026</div>
+                  </div>
+                  <div class="sheet-subtitle">Mood Tracker</div>
+                </div>
+
+                <div class="mood-key-box">
+                  <div class="mood-key-item">
+                    <div class="mood-swatch">😄</div>
+                    <span>Happy</span>
+                  </div>
+                  <div class="mood-key-item">
+                    <div class="mood-swatch">😌</div>
+                    <span>Calm</span>
+                  </div>
+                  <div class="mood-key-item">
+                    <div class="mood-swatch">😴</div>
+                    <span>Tired</span>
+                  </div>
+                  <div class="mood-key-item">
+                    <div class="mood-swatch">🤩</div>
+                    <span>Excited</span>
+                  </div>
+                  <div class="mood-key-item">
+                    <div class="mood-swatch">😕</div>
+                    <span>Silly / Meh</span>
+                  </div>
+                </div>
+
+                <div class="mood-grid" id="mood-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Page: Highlights & Reflections -->
+        <div class="spread-page-card" id="card-right" title="Click to select Right Page for printing">
+          <span class="spread-badge">Selected to Print</span>
+          <div class="mini-viewport">
+            <div class="mini-scaler" id="scaler-right">
+              <div class="sheet layout-right" id="sheet-right">
+                <div class="sheet-header">
+                  <div class="sheet-title-group">
+                    <div class="doodle-corner" data-doodle-slot="corner"></div>
+                    <div class="sheet-title" id="mood-title-right">December 2026</div>
+                  </div>
+                  <div class="sheet-subtitle">Monthly Highlights</div>
+                </div>
+
+                <div class="ref-section-title">★ Best Memory of the Month</div>
+                <div class="ref-box">
+                  <div class="ref-line"></div>
+                  <div class="ref-line"></div>
+                  <div class="ref-line"></div>
+                </div>
+
+                <div class="ref-section-title">♥ Things That Made Me Smile</div>
+                <div class="ref-box">
+                  <div class="ref-line"></div>
+                  <div class="ref-line"></div>
+                  <div class="ref-line"></div>
+                  <div class="ref-line"></div>
+                </div>
+
+                <div class="ref-dotgrid">
+                  <div class="ref-dotgrid-head">Doodles, Stickers &amp; Notes</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <aside class="guide-card mobile-collapsed" id="guide-card">
+      <div class="guide-header" id="guide-header">Tray Loading Guide</div>
+      <div class="guide-printer-model" id="guide-model">Brother DCP-T730DW (Standard Tray)</div>
+
+      <div class="tray-box">
+        <div class="feed-direction" id="feed-direction">▲ TOP FEEDS IN FIRST ▲</div>
+        <div class="tray-clip-left"></div>
+        <div class="tray-clip-right"></div>
+
+        <div class="paper-tray-graphic">
+          <div class="punch-hole-column holes-left" id="visual-holes">
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+          </div>
+          <div class="paper-face-text" id="paper-face-text">
+            PRINT SIDE<br>
+            <strong>FACE DOWN</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="instruction-steps" id="tray-instructions"></div>
+    </aside>
+  </main>
+
+  <script src="vibes.js?v=2"></script>
+  <script src="shared.js?v=6"></script>
+  <script>
+    const FEED_PREF_KEY = "journal_studio_monthly_feed_v1";
+    const months = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    const monthSelect = document.getElementById("month-select");
+    const yearSelect = document.getElementById("year-select");
+    const sideSelect = document.getElementById("side-select");
+    const feedSelect = document.getElementById("feed-select");
+
+    const cardLeft = document.getElementById("card-left");
+    const cardRight = document.getElementById("card-right");
+    const sheetLeft = document.getElementById("sheet-left");
+    const sheetRight = document.getElementById("sheet-right");
+    const moodGrid = document.getElementById("mood-grid");
+    const titleLeft = document.getElementById("mood-title-left");
+    const titleRight = document.getElementById("mood-title-right");
+
+    const guideHeader = document.getElementById("guide-header");
+    const guideModel = document.getElementById("guide-model");
+    const feedDirection = document.getElementById("feed-direction");
+    const paperFaceText = document.getElementById("paper-face-text");
+    const visualHoles = document.getElementById("visual-holes");
+    const trayInstructions = document.getElementById("tray-instructions");
+
+    const savedFeed = localStorage.getItem(FEED_PREF_KEY);
+    if (savedFeed === "rear" || savedFeed === "tray") {
+      feedSelect.value = savedFeed;
+    }
+
+    const now = new Date();
+    months.forEach((m, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = m;
+      if (idx === now.getMonth()) opt.selected = true;
+      monthSelect.appendChild(opt);
+    });
+
+    for (let y = now.getFullYear(); y <= now.getFullYear() + 4; y++) {
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y;
+      if (y === now.getFullYear()) opt.selected = true;
+      yearSelect.appendChild(opt);
+    }
+
+    function scaleSpreadPreviews() {
+      const scalerL = document.getElementById("scaler-left");
+      const scalerR = document.getElementById("scaler-right");
+      const natW = scalerL.offsetWidth;
+      const natH = scalerL.offsetHeight;
+      if (!natW || !natH) return;
+
+      const targetW = window.innerWidth >= 860 ? 310 : Math.min(window.innerWidth - 36, 360);
+      const scale = targetW / natW;
+      const targetH = Math.round(natH * scale);
+
+      [scalerL, scalerR].forEach((sc) => {
+        sc.style.transform = `scale(${scale})`;
+        sc.parentElement.style.width = `${Math.round(natW * scale)}px`;
+        sc.parentElement.style.height = `${targetH}px`;
+      });
+    }
+
+    function updateTrayGuide() {
+      const side = sideSelect.value;
+      const feed = feedSelect.value;
+
+      if (feed === "rear") {
+        guideHeader.textContent = "Rear Manual Feed Guide";
+        guideModel.textContent = "Brother DCP-T730DW (Single Sheet Slot)";
+        feedDirection.textContent = "▼ TOP FEEDS IN DOWNWARD ▼";
+        paperFaceText.innerHTML = `PRINT SIDE<br><strong>FACE UP</strong>`;
+
+        if (side === "right") {
+          visualHoles.className = "punch-hole-column holes-left";
+          trayInstructions.innerHTML = `
+            For <strong>Right Page (Rear Slot)</strong>:<br>
+            1. Insert <strong>1 sheet</strong> into the back slot.<br>
+            2. Print side faces <strong>UP</strong> (toward you).<br>
+            3. Punched holes go on the <strong>LEFT</strong> edge.<br>
+            4. Slide paper guides snug against A5 edges.
+          `;
+        } else {
+          visualHoles.className = "punch-hole-column holes-right";
+          trayInstructions.innerHTML = `
+            For <strong>Left Page (Rear Slot)</strong>:<br>
+            1. Insert <strong>1 sheet</strong> into the back slot.<br>
+            2. Print side faces <strong>UP</strong> (toward you).<br>
+            3. Punched holes go on the <strong>RIGHT</strong> edge.<br>
+            4. Slide paper guides snug against A5 edges.
+          `;
+        }
+      } else {
+        guideHeader.textContent = "Tray Loading Guide";
+        guideModel.textContent = "Brother DCP-T730DW (Standard Tray)";
+        feedDirection.textContent = "▲ TOP FEEDS IN FIRST ▲";
+        paperFaceText.innerHTML = `PRINT SIDE<br><strong>FACE DOWN</strong>`;
+
+        if (side === "right") {
+          visualHoles.className = "punch-hole-column holes-right";
+          trayInstructions.innerHTML = `
+            For <strong>Right Page (13.5mm Left Gutter)</strong>:<br>
+            1. Place A5 sheet <strong>Face-Down</strong>.<br>
+            2. Punched holes go on the <strong>RIGHT</strong> in tray.<br>
+            3. Top of page feeds in towards the back.
+          `;
+        } else {
+          visualHoles.className = "punch-hole-column holes-left";
+          trayInstructions.innerHTML = `
+            For <strong>Left Page (13.5mm Right Gutter)</strong>:<br>
+            1. Place A5 sheet <strong>Face-Down</strong>.<br>
+            2. Punched holes go on the <strong>LEFT</strong> in tray.<br>
+            3. Top of page feeds in towards the back.
+          `;
+        }
+      }
+    }
+
+    function syncActiveCard() {
+      const side = sideSelect.value;
+      cardLeft.classList.toggle("active-print", side === "left");
+      cardRight.classList.toggle("active-print", side === "right");
+
+      sheetLeft.classList.remove("layout-right", "layout-even");
+      sheetLeft.classList.add("layout-left");
+
+      sheetRight.classList.remove("layout-left", "layout-even");
+      sheetRight.classList.add("layout-right");
+
+      updateTrayGuide();
+    }
+
+    function renderMoodSpread() {
+      const year = parseInt(yearSelect.value, 10) || now.getFullYear();
+      const month = parseInt(monthSelect.value, 10);
+      const safeMonth = isNaN(month) ? now.getMonth() : month;
+      const totalDays = new Date(year, safeMonth + 1, 0).getDate();
+
+      const label = `${months[safeMonth]} ${year}`;
+      titleLeft.textContent = label;
+      titleRight.textContent = label;
+
+      moodGrid.innerHTML = "";
+      for (let d = 1; d <= totalDays; d++) {
+        const cell = document.createElement("div");
+        cell.className = "mood-cell";
+        cell.innerHTML = `
+          <div class="mood-cell-top">
+            <span class="mood-day-num">${d}</span>
+          </div>
+          <div class="mood-shape"></div>
+          <div class="mood-note-line"></div>
+        `;
+        moodGrid.appendChild(cell);
+      }
+
+      syncActiveCard();
+    }
+
+    cardLeft.addEventListener("click", () => {
+      sideSelect.value = "left";
+      sideSelect.dispatchEvent(new Event("change"));
+    });
+    cardRight.addEventListener("click", () => {
+      sideSelect.value = "right";
+      sideSelect.dispatchEvent(new Event("change"));
+    });
+
+    feedSelect.addEventListener("change", () => {
+      localStorage.setItem(FEED_PREF_KEY, feedSelect.value);
+      updateTrayGuide();
+    });
+
+    monthSelect.addEventListener("change", renderMoodSpread);
+    yearSelect.addEventListener("change", renderMoodSpread);
+
+    window.addEventListener("bujo:vibechange", syncActiveCard);
+    window.addEventListener("resize", scaleSpreadPreviews);
+
+    renderMoodSpread();
+    scaleSpreadPreviews();
+
+    if (window.JournalStudio && typeof window.JournalStudio.init === "function") {
+      window.JournalStudio.init({ defaultSide: "left" });
+    }
+    updateTrayGuide();
+  </script>
+</body>
+</html>
