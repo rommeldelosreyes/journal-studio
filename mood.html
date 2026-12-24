@@ -521,26 +521,26 @@
 
       if (feed === "rear") {
         guideHeader.textContent = "Rear Manual Feed Guide";
-        guideModel.textContent = "Brother DCP-T730DW (Single Sheet Slot)";
+        guideModel.textContent = "Brother DCP-T730DW (View from Behind Printer)";
         feedDirection.textContent = "▼ TOP FEEDS IN DOWNWARD ▼";
         paperFaceText.innerHTML = `PRINT SIDE<br><strong>FACE UP</strong>`;
 
         if (side === "right") {
-          visualHoles.className = "punch-hole-column holes-left";
+          visualHoles.className = "punch-hole-column holes-right";
           trayInstructions.innerHTML = `
             For <strong>Right Page (Rear Slot)</strong>:<br>
-            1. Insert <strong>1 sheet</strong> into the back slot.<br>
-            2. Print side faces <strong>UP</strong> (toward you).<br>
-            3. Punched holes go on the <strong>LEFT</strong> edge.<br>
+            1. Stand <strong>behind</strong> the printer.<br>
+            2. Insert <strong>1 sheet</strong> with print side <strong>FACE UP</strong>.<br>
+            3. Punched holes go on your <strong>RIGHT</strong> edge.<br>
             4. Slide paper guides snug against A5 edges.
           `;
         } else {
-          visualHoles.className = "punch-hole-column holes-right";
+          visualHoles.className = "punch-hole-column holes-left";
           trayInstructions.innerHTML = `
             For <strong>Left Page (Rear Slot)</strong>:<br>
-            1. Insert <strong>1 sheet</strong> into the back slot.<br>
-            2. Print side faces <strong>UP</strong> (toward you).<br>
-            3. Punched holes go on the <strong>RIGHT</strong> edge.<br>
+            1. Stand <strong>behind</strong> the printer.<br>
+            2. Insert <strong>1 sheet</strong> with print side <strong>FACE UP</strong>.<br>
+            3. Punched holes go on your <strong>LEFT</strong> edge.<br>
             4. Slide paper guides snug against A5 edges.
           `;
         }
