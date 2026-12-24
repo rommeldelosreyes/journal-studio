@@ -1,11 +1,12 @@
 /**
  * JOURNAL STUDIO - SHARED ENGINE
  * Handles Vibe persistence, Google Font preloading before print,
- * Universal Wide-Border (Easy Print) mode, Brother DCP-T730DW tray guide sync,
- * and mobile A5 scaling.
+ * Custom Theme banners & faint print-safe watermark backdrops,
+ * Brother DCP-T730DW tray guide sync, and mobile A5 scaling.
  */
 (function () {
   const PREFS_KEY = "journal_studio_vibe_prefs_v1";
+  const CUSTOM_THEMES_KEY = "journal_studio_custom_themes_v1";
   const vibes = window.BUJO_VIBES;
 
   function loadPrefs() {
@@ -20,6 +21,28 @@
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   }
 
+  function getAllThemes() {
+    const builtIn = Array.isArray(vibes.themes) ? vibes.themes : [
+      { id: "none", label: "None (Plain Paper)", headerUrl: "", backdropUrl: "", backdropPosition: "bottom right", backdropSize: "55%", backdropOpacity: 0 }
+    ];
+    let custom = [];
+    try {
+      custom = JSON.parse(localStorage.getItem(CUSTOM_THEMES_KEY)) || [];
+    } catch {
+      custom = [];
+    }
+    const mappedCustom = custom.map((t) => ({
+      id: `custom-${t.id}`,
+      label: `${t.label} (Saved)`,
+      headerUrl: t.headerDataUrl || t.headerUrl || "",
+      backdropUrl: t.bgDataUrl || t.backdropUrl || "",
+      backdropPosition: t.backdropPosition || "bottom right",
+      backdropSize: t.backdropSize || "55%",
+      backdropOpacity: typeof t.backdropOpacity === "number" ? t.backdropOpacity : 0.08
+    }));
+    return [...builtIn, ...mappedCustom];
+  }
+
   function ensureGoogleFont(fontObj) {
     if (!fontObj || !fontObj.googleUrl) return;
     const linkId = `gf-${fontObj.id}`;
@@ -32,10 +55,57 @@
     }
   }
 
-  function applyVibeTokens(fontId, paletteId, doodleId, pageSide, evenMargins) {
+  function applyThemeToSheet(sheetEl, themeObj) {
+    if (!sheetEl) return;
+
+    let backdropEl = sheetEl.querySelector(":scope > .sheet-theme-backdrop");
+    let bannerEl = sheetEl.querySelector(":scope > .sheet-theme-banner");
+
+    if (!themeObj || themeObj.id === "none" || (!themeObj.headerUrl && !themeObj.backdropUrl)) {
+      if (backdropEl) backdropEl.remove();
+      if (bannerEl) bannerEl.remove();
+      return;
+    }
+
+    // 1. Faint Watermark Backdrop (placed behind sheet content)
+    if (themeObj.backdropUrl) {
+      if (!backdropEl) {
+        backdropEl = document.createElement("div");
+        backdropEl.className = "sheet-theme-backdrop";
+        sheetEl.prepend(backdropEl);
+      }
+      backdropEl.style.backgroundImage = `url('${themeObj.backdropUrl}')`;
+      backdropEl.style.backgroundPosition = themeObj.backdropPosition || "bottom right";
+      backdropEl.style.backgroundSize = `${themeObj.backdropSize || "55%"} auto`;
+      backdropEl.style.opacity = themeObj.backdropOpacity ?? 0.08;
+    } else if (backdropEl) {
+      backdropEl.remove();
+    }
+
+    // 2. Optional Top Header Banner (placed right above .sheet-header)
+    if (themeObj.headerUrl) {
+      if (!bannerEl) {
+        bannerEl = document.createElement("div");
+        bannerEl.className = "sheet-theme-banner";
+        const headerEl = sheetEl.querySelector(".sheet-header");
+        if (headerEl) {
+          sheetEl.insertBefore(bannerEl, headerEl);
+        } else {
+          sheetEl.appendChild(bannerEl);
+        }
+      }
+      bannerEl.innerHTML = `<img src="${themeObj.headerUrl}" alt="${themeObj.label}">`;
+    } else if (bannerEl) {
+      bannerEl.remove();
+    }
+  }
+
+  function applyVibeTokens(fontId, paletteId, doodleId, themeId, pageSide, evenMargins) {
     const fontObj = vibes.fonts.find((f) => f.id === fontId) || vibes.fonts[0];
     const palObj = vibes.palettes.find((p) => p.id === paletteId) || vibes.palettes[0];
     const doodleObj = vibes.doodles.find((d) => d.id === doodleId) || vibes.doodles[0];
+    const allThemes = getAllThemes();
+    const themeObj = allThemes.find((t) => t.id === themeId) || allThemes[0];
 
     ensureGoogleFont(fontObj);
 
@@ -59,6 +129,9 @@
       el.innerHTML = doodleObj.dividerSvg || "";
     });
 
+    // Apply Theme Banner & Watermark to ALL .sheet elements on the page (supports 1-page & 2-page spreads)
+    document.querySelectorAll(".sheet").forEach((s) => applyThemeToSheet(s, themeObj));
+
     const sheet = document.getElementById("sheet");
     if (sheet) {
       sheet.classList.remove("layout-left", "layout-right", "layout-even");
@@ -69,39 +142,9 @@
       }
     }
 
-    const visualHoles = document.getElementById("visual-holes");
-    const trayInstructions = document.getElementById("tray-instructions");
-    if (visualHoles && trayInstructions) {
-      if (evenMargins) {
-        visualHoles.className = "punch-hole-column holes-left";
-        trayInstructions.innerHTML = `
-          For <strong>Easy Print (13.5mm Both Sides)</strong>:<br>
-          1. Place A5 sheet <strong>Face-Down</strong>.<br>
-          2. Holes can go on <strong>LEFT or RIGHT</strong>!<br>
-          3. Top of page feeds in towards the back.
-        `;
-      } else if (pageSide === "right") {
-        visualHoles.className = "punch-hole-column holes-right";
-        trayInstructions.innerHTML = `
-          For <strong>Right Page (13.5mm Left Gutter)</strong>:<br>
-          1. Place A5 sheet <strong>Face-Down</strong>.<br>
-          2. Punched holes go on the <strong>RIGHT</strong> in tray.<br>
-          3. Top of page feeds in towards the back.
-        `;
-      } else {
-        visualHoles.className = "punch-hole-column holes-left";
-        trayInstructions.innerHTML = `
-          For <strong>Left Page (13.5mm Right Gutter)</strong>:<br>
-          1. Place A5 sheet <strong>Face-Down</strong>.<br>
-          2. Punched holes go on the <strong>LEFT</strong> in tray.<br>
-          3. Top of page feeds in towards the back.
-        `;
-      }
-    }
-
     window.dispatchEvent(
       new CustomEvent("bujo:vibechange", {
-        detail: { font: fontObj, palette: palObj, doodle: doodleObj, pageSide, evenMargins }
+        detail: { font: fontObj, palette: palObj, doodle: doodleObj, theme: themeObj, pageSide, evenMargins }
       })
     );
   }
@@ -135,22 +178,39 @@
     const trayToggleBtn = document.getElementById("tray-toggle-btn");
     const guideCard = document.getElementById("guide-card");
 
-    let evenCheckbox = document.getElementById("even-margins-checkbox");
     const topbar = document.querySelector(".studio-topbar");
-    if (!evenCheckbox && topbar) {
-      let subbar = topbar.querySelector(".template-subbar");
-      if (!subbar) {
-        subbar = document.createElement("div");
-        subbar.className = "template-subbar";
-        topbar.appendChild(subbar);
-      }
-      const label = document.createElement("label");
-      label.className = "even-margin-toggle";
-      label.innerHTML = `<input type="checkbox" id="even-margins-checkbox"> Wide border on both sides (works on Left or Right)`;
-      subbar.prepend(label);
-      evenCheckbox = label.querySelector("input");
+    let subbar = topbar ? topbar.querySelector(".template-subbar") : null;
+    if (!subbar && topbar) {
+      subbar = document.createElement("div");
+      subbar.className = "template-subbar";
+      topbar.appendChild(subbar);
     }
 
+    // Auto-inject Theme dropdown into every template's sub-bar
+    let themeSelect = document.getElementById("theme-select");
+    if (!themeSelect && subbar) {
+      const label = document.createElement("label");
+      label.className = "theme-select-label";
+      label.innerHTML = `Theme: <select id="theme-select" aria-label="Design Theme"></select>`;
+      subbar.appendChild(label);
+      themeSelect = label.querySelector("select");
+    }
+
+    if (themeSelect) {
+      const allThemes = getAllThemes();
+      themeSelect.innerHTML = "";
+      allThemes.forEach((t) => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = t.label;
+        themeSelect.appendChild(opt);
+      });
+      themeSelect.value = prefs.themeId && allThemes.some((t) => t.id === prefs.themeId)
+        ? prefs.themeId
+        : "none";
+    }
+
+    let evenCheckbox = document.getElementById("even-margins-checkbox");
     if (evenCheckbox) {
       evenCheckbox.checked = Boolean(prefs.evenMargins);
     }
@@ -194,14 +254,22 @@
         fontId: fontSelect ? fontSelect.value : vibes.fonts[0].id,
         paletteId: paletteSelect ? paletteSelect.value : vibes.palettes[0].id,
         doodleId: doodleSelect ? doodleSelect.value : vibes.doodles[0].id,
+        themeId: themeSelect ? themeSelect.value : "none",
         pageSide: sideSelect ? sideSelect.value : defaultSide,
         evenMargins: evenCheckbox ? evenCheckbox.checked : false
       };
       savePrefs(current);
-      applyVibeTokens(current.fontId, current.paletteId, current.doodleId, current.pageSide, current.evenMargins);
+      applyVibeTokens(
+        current.fontId,
+        current.paletteId,
+        current.doodleId,
+        current.themeId,
+        current.pageSide,
+        current.evenMargins
+      );
     }
 
-    [fontSelect, paletteSelect, doodleSelect, sideSelect, evenCheckbox].forEach((el) => {
+    [fontSelect, paletteSelect, doodleSelect, themeSelect, sideSelect, evenCheckbox].forEach((el) => {
       if (el) el.addEventListener("change", syncAll);
     });
 
