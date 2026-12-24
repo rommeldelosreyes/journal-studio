@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A5 Page Builder — Journal Studio</title>
+  <link rel="stylesheet" href="shared.css?v=3">
+  <style>
+    /* --- BUILDER 3-COLUMN WORKSPACE (DESKTOP) / STACKED (MOBILE) --- */
+    .builder-layout {
+      width: 100%;
+      max-width: 1280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 10px 36px 10px;
+    }
+
+    @media (min-width: 1060px) {
+      .builder-layout {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 20px;
+      }
+    }
+
+    /* --- LEFT SIDEBAR: ELEMENTS PALETTE --- */
+    .elements-panel {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      color: #111827;
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 1060px) {
+      .elements-panel {
+        width: 260px;
+        max-height: calc(100vh - 150px);
+        overflow-y: auto;
+        position: sticky;
+        top: 12px;
+      }
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #111827;
+      margin: 0;
+    }
+
+    .panel-sub {
+      font-size: 11px;
+      color: #6b7280;
+      margin: -6px 0 2px 0;
+    }
+
+    .el-cat {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #4b5563;
+      margin-top: 4px;
+      padding-bottom: 2px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .el-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    @media (min-width: 1060px) {
+      .el-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .el-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #1f2937;
+      cursor: grab;
+      user-select: none;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .el-item:hover {
+      background: #eff6ff;
+      border-color: #60a5fa;
+    }
+
+    .el-item:active {
+      cursor: grabbing;
+    }
+
+    .el-item-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .el-grip {
+      color: #9ca3af;
+      font-size: 12px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .panel-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .mini-btn {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .mini-btn:hover {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .mini-btn.danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    /* --- CENTER COLUMN: PREVIEW + HEIGHT METER --- */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .meter-card {
+      width: 100%;
+      max-width: 492px;
+      background: #16181f;
+      border: 1px solid #323644;
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e5e7eb;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 8px;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: #22c55e;
+      border-radius: 999px;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .meter-fill.warn { background: #f59e0b; }
+    .meter-fill.over { background: #ef4444; }
+
+    /* --- A5 CANVAS ROWS & SLOTS --- */
+    .builder-canvas {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2.2mm;
+      min-height: 40mm;
+      position: relative;
+    }
+
+    .builder-canvas.drag-over {
+      outline: 2px dashed #3b82f6;
+      outline-offset: 2mm;
+      border-radius: 4px;
+    }
+
+    .b-row {
+      position: relative;
+      display: grid;
+      gap: 2.2mm;
+      width: 100%;
+      border: 0.6pt dashed transparent;
+      border-radius: 4px;
+      transition: border-color 0.15s ease;
+    }
+
+    .b-row:hover,
+    .b-row:focus-within {
+      border-color: #93c5fd;
+    }
+
+    .b-row[data-layout="1"]   { grid-template-columns: 1fr; }
+    .b-row[data-layout="1-1"] { grid-template-columns: 1fr 1fr; }
+    .b-row[data-layout="1-2"] { grid-template-columns: 1fr 2fr; }
+    .b-row[data-layout="2-1"] { grid-template-columns: 2fr 1fr; }
+
+    /* Floating Row Layout Toolbar (Screen Only) */
+    .row-toolbar {
+      position: absolute;
+      top: -22px;
+      right: 0;
+      display: none;
+      align-items: center;
+      gap: 3px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 4px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+      z-index: 15;
+    }
+
+    .b-row:hover .row-toolbar,
+    .b-row:focus-within .row-toolbar {
+      display: flex;
+    }
+
+    .rt-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #475569;
+      border-radius: 4px;
+      padding: 2px 3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .rt-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .rt-btn.active {
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #1d4ed8;
+    }
+
+    .rt-btn.del:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .rt-sep {
+      width: 1px;
+      height: 14px;
+      background: #e2e8f0;
+      margin: 0 1px;
+    }
+
+    /* Block Elements Inside Rows */
+    .b-block {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    [contenteditable="true"]:focus {
+      outline: 1.5px solid #3b82f6;
+      border-radius: 2px;
+      background: rgba(239, 246, 255, 0.65);
+    }
+
+    /* 1. Banner Image Block (18mm height) */
+    .el-banner {
+      width: 100%;
+      height: 18mm;
+      border-radius: 5px;
+      overflow: hidden;
+      background-color: var(--tint-bg);
+      border: 0.6pt solid var(--rule-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7pt;
+      font-weight: 700;
+      color: var(--accent-ink);
+    }
+
+    .el-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* 2. Section Title Pill */
+    .el-section {
+      display: flex;
+      align-items: center;
+      gap: 1.5mm;
+      background-color: var(--header-bg);
+      color: var(--primary-ink);
+      font-size: 7.2pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 1.1mm 2.2mm;
+      border-radius: 4px;
+      border-left: 2.5pt solid var(--accent-ink);
+    }
+
+    .el-section .doodle-mini {
+      width: 3.4mm;
+      height: 3.4mm;
+      color: var(--accent-ink);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .el-section .doodle-mini svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 3. Single Prompt Box */
+    .el-prompt {
+      border: 0.6pt solid var(--rule-line);
+      background-color: var(--tint-bg);
+      border-radius: 4px;
+      padding: 1mm 2mm 1.3mm 2mm;
+    }
+
+    .el-prompt-label {
+      font-size: 6.4pt;
+      font-weight: 700;
+      color: var(--accent-ink);
+      margin-bottom: 0.6mm;
+    }
+
+    .el-line {
+      border-bottom: 0.55pt dashed var(--rule-line);
+      height: 5.2mm;
+      width: 100%;
+    }
+
+    /* 4. Multi-Line Question Box */
+    .el-multiline {
+      border: 0.6pt solid var(--rule-line);
+      background-color: #ffffff;
+      border-radius: 4px;
+      padding: 1.1mm 2mm 1.4mm 2mm;
+    }
+
+    /* 5. Mini Doodle / Dot-Grid Box */
+    .el-doodle {
+      border: 0.85pt solid var(--primary-ink);
+      border-radius: 5px;
+      background-color: #ffffff;
+      background-image: radial-gradient(circle, var(--rule-line) 0.55pt, transparent 0.65pt);
+      background-size: 5mm 5mm;
+      background-position: 2.5mm 2.5mm;
+      min-height: 34mm;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .el-box-head {
+      background-color: var(--header-bg);
+      color: var(--primary-ink);
+      font-size: 6pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      text-align: center;
+      padding: 0.9mm;
+      border-bottom: 0.6pt solid var(--rule-line);
+    }
+
+    /* 6. Favorites Grid (2 cols) */
+    .el-favs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2mm 2.2mm;
+      border: 0.6pt solid var(--rule-line);
+      border-radius: 4px;
+      padding: 1.4mm 2mm;
+      background: #ffffff;
+    }
+
+    .el-fav-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.2mm;
+      border-bottom: 0.55pt solid var(--rule-line);
+      height: 6.2mm;
+      font-size: 6.4pt;
+      font-weight: 700;
+      color: var(--primary-ink);
+    }
+
+    /* 7. This or That Checkboxes */
+    .el-tot {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.4mm 2.2mm;
+      background-color: var(--tint-bg);
+      border: 0.6pt solid var(--rule-line);
+      border-radius: 5px;
+      padding: 1.8mm 2mm;
+    }
+
+    .el-tot-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 6.4pt;
+      font-weight: 700;
+      color: var(--primary-ink);
+    }
+
+    .el-cb {
+      width: 3mm;
+      height: 3mm;
+      border: 0.7pt solid var(--primary-ink);
+      border-radius: 1.5px;
+      background: #ffffff;
+      display: inline-block;
+      margin: 0 1mm;
+    }
+
+    /* 8. Autograph & Date Box */
+    .el-sig {
+      border: 0.8pt solid var(--primary-ink);
+      border-radius: 5px;
+      background: #ffffff;
+      padding: 1.4mm 2mm;
+      display: grid;
+      grid-template-columns: 1fr 20mm;
+      gap: 2mm;
+      align-items: end;
+      min-height: 15mm;
+      height: 100%;
+    }
+
+    .el-sig-label {
+      font-size: 5.8pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+      border-top: 0.6pt solid var(--rule-line);
+      padding-top: 0.6mm;
+      text-align: center;
+    }
+
+    /* Empty Canvas Drop Hint */
+    .empty-hint {
+      border: 1.5px dashed var(--rule-line);
+      border-radius: 6px;
+      padding: 14mm 6mm;
+      text-align: center;
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: var(--accent-ink);
+    }
+
+    /* Print Overrides */
+    @media print {
+      .elements-panel,
+      .meter-card,
+      .row-toolbar,
+      .empty-hint {
+        display: none !important;
+      }
+
+      .builder-layout {
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+
+      .center-stage {
+        display: block !important;
+      }
+
+      .b-row {
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile-First Vibe & Print Topbar -->
+  <header class="studio-topbar">
+    <div class="topbar-header">
+      <a href="index.html" class="home-link">← Templates</a>
+      <span class="template-badge">Custom A5 Page Builder</span>
+      <div class="topbar-actions">
+        <button type="button" id="tray-toggle-btn" class="tray-toggle-btn">Tray Guide ▾</button>
+        <button type="button" id="print-btn" class="print-btn">Print A5</button>
+      </div>
+    </div>
+
+    <div class="vibe-controls">
+      <div class="vibe-field">
+        <label for="side-select">Spread Page</label>
+        <select id="side-select">
+          <option value="left">Left Page (8mm L / 13.5mm R)</option>
+          <option value="right">Right Page (13.5mm L / 8mm R)</option>
+        </select>
+      </div>
+      <div class="vibe-field">
+        <label for="font-select">Font Vibe</label>
+        <select id="font-select"></select>
+      </div>
+      <div class="vibe-field">
+        <label for="palette-select">Color Palette</label>
+        <select id="palette-select"></select>
+      </div>
+      <div class="vibe-field">
+        <label for="doodle-select">Corner Doodles</label>
+        <select id="doodle-select"></select>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3-Column Builder Workspace -->
+  <main class="builder-layout">
+
+    <!-- 1. Left Sidebar: Elements Palette -->
+    <aside class="elements-panel">
+      <h2 class="panel-title">1. Choose Elements</h2>
+      <p class="panel-sub">Drag onto the A5 page (or tap to add).</p>
+
+      <div class="el-cat">Headers &amp; Banners</div>
+      <div class="el-list">
+        <div class="el-item" draggable="true" data-type="banner">
+          <span class="el-item-left">🐶 Header Banner (18mm)</span>
+          <span class="el-grip">⋮⋮</span>
+        </div>
+        <div class="el-item" draggable="true" data-type="section">
+          <span class="el-item-left">T Section Title</span>
+          <span class="el-grip">⋮⋮</span>
+        </div>
+      </div>
+
+      <div class="el-cat">Profile &amp; Prompts</div>
+      <div class="el-list">
+        <div class="el-item" draggable="true" data-type="prompt">
+          <span class="el-item-left">▭ Single Prompt Box</span>
+          <span class="el-grip">⋮⋮</span>
+        </div>
+        <div class="el-item" draggable="true" data-type="multiline">
+          <span class="el-item-left">☰ Multi-Line Question</span>
+          <span class="el-grip">⋮⋮</span>
+        </div>
+      </div>
+
+      <div class="el-cat">Fun &amp; Interactive</div>
+      <div class="el-list">
+        <div class="el-item" draggable="true" data-type="favs">
+          <span class="el-item-left">▦ Favorites Grid</span>
+          <span class="el-grip">⋮⋮</span>
+        </div>
+        <div class="el-item" draggable="true" data-type="tot">
+          <span class="el-item-left">☑ This or That</span>
+          <span class="el-grip">⋮⋮</span>
+        </div>
+        <div class="el-item" draggable="true" data-type="sig">
+          <span class="el-item-left">✎ Autograph &amp; Date</span>
+          <span class="el-grip">⋮⋮</span>
+        </div>
+      </div>
+
+      <div class="el-cat">Doodle &amp; Notes</div>
+      <div class="el-list">
+        <div class="el-item" draggable="true" data-type="doodle">
+          <span class="el-item-left">⬚ Dot-Grid / Doodle Box</span>
+          <span class="el-grip">⋮⋮</span>
+        </div>
+      </div>
+
+      <div class="panel-actions">
+        <button type="button" class="mini-btn" id="upload-banner-btn">Upload Banner</button>
+        <input type="file" id="banner-file-input" accept="image/*" style="display:none">
+        <button type="button" class="mini-btn" id="export-btn">Export JSON</button>
+        <button type="button" class="mini-btn" id="import-btn">Import JSON</button>
+        <input type="file" id="import-file-input" accept=".json" style="display:none">
+        <button type="button" class="mini-btn danger" id="clear-btn">Clear Page</button>
+      </div>
+    </aside>
+
+    <!-- 2. Center Stage: Scaled A5 Sheet + Height Meter -->
+    <section class="center-stage">
+      <div class="preview-viewport" id="preview-viewport">
+        <div class="preview-container" id="preview-container">
+          <div class="sheet layout-left" id="sheet">
+            <div class="sheet-header">
+              <div class="sheet-title-group">
+                <div class="doodle-corner" data-doodle-slot="corner"></div>
+                <div class="sheet-title" contenteditable="true" id="page-title">Dreams &amp; Memories</div>
+              </div>
+              <div class="sheet-subtitle" contenteditable="true" id="page-subtitle">Autograph Page</div>
+            </div>
+
+            <div class="builder-canvas" id="builder-canvas"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="meter-card">
+        <div class="meter-top">
+          <span>A5 Page Height Limit</span>
+          <span id="meter-text">0% — Safe</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" id="meter-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Right Sidebar: Brother DCP-T730DW Tray Loading Guide -->
+    <aside class="guide-card mobile-collapsed" id="guide-card">
+      <div class="guide-header">Tray Loading Guide</div>
+      <div class="guide-printer-model">Brother DCP-T730DW (Standard Tray)</div>
+
+      <div class="tray-box">
+        <div class="feed-direction">▲ TOP FEEDS IN FIRST ▲</div>
+        <div class="tray-clip-left"></div>
+        <div class="tray-clip-right"></div>
+
+        <div class="paper-tray-graphic">
+          <div class="punch-hole-column holes-left" id="visual-holes">
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
+          </div>
+          <div class="paper-face-text">
+            PRINT SIDE<br>
+            <strong>FACE DOWN</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="instruction-steps" id="tray-instructions"></div>
+    </aside>
+
+  </main>
+
+  <script src="vibes.js"></script>
+  <script src="shared.js?v=2"></script>
+  <script>
+    const BUILDER_KEY = "journal_studio_builder_v1";
+    const canvas = document.getElementById("builder-canvas");
+    const sideSelect = document.getElementById("side-select");
+    const pageTitle = document.getElementById("page-title");
+    const pageSubtitle = document.getElementById("page-subtitle");
+    const meterFill = document.getElementById("meter-fill");
+    const meterText = document.getElementById("meter-text");
+
+    let activeDoodleSvg = "";
+    let customBannerDataUrl = localStorage.getItem("journal_studio_banner_img") || "";
+
+    // Starter rows so the builder opens with a friendly, ready-to-tweak layout
+    const defaultRows = [
+      { id: "r1", layout: "1",   blocks: [{ type: "section", label: "Big Dreams & Fun Prompts" }] },
+      { id: "r2", layout: "1",   blocks: [{ type: "prompt", label: "When I grow up, I want to be..." }] },
+      { id: "r3", layout: "1",   blocks: [{ type: "prompt", label: "Dream place I want to visit:" }] },
+      { id: "r4", layout: "1",   blocks: [{ type: "prompt", label: "If I could have any pet (real or magical):" }] },
+      { id: "r5", layout: "1",   blocks: [{ type: "section", label: "Friendship & Memories" }] },
+      { id: "r6", layout: "1-2", blocks: [{ type: "doodle", label: "Mini Self-Portrait" }, { type: "multiline", label: "Message / Dedication for You" }] },
+      { id: "r7", layout: "1",   blocks: [{ type: "sig", label: "Autograph / Signature" }] }
+    ];
+
+    let rows = loadRows();
+
+    function loadRows() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BUILDER_KEY));
+        if (saved && Array.isArray(saved.rows)) {
+          if (saved.title) pageTitle.textContent = saved.title;
+          if (saved.subtitle) pageSubtitle.textContent = saved.subtitle;
+          return saved.rows;
+        }
+      } catch {}
+      return JSON.parse(JSON.stringify(defaultRows));
+    }
+
+    function saveState() {
+      localStorage.setItem(BUILDER_KEY, JSON.stringify({
+        title: pageTitle.textContent,
+        subtitle: pageSubtitle.textContent,
+        rows
+      }));
+    }
+
+    function createBlockDefault(type) {
+      const defaults = {
+        banner:    { type: "banner", label: "Upload a Banner Image" },
+        section:   { type: "section", label: "New Section Title" },
+        prompt:    { type: "prompt", label: "Write your question here:" },
+        multiline: { type: "multiline", label: "Message or notes:" },
+        favs:      { type: "favs", label: "Favorites" },
+        tot:       { type: "tot", label: "This or That" },
+        doodle:    { type: "doodle", label: "Mini Doodle Box" },
+        sig:       { type: "sig", label: "Autograph / Signature" }
+      };
+      return defaults[type] || defaults.prompt;
+    }
+
+    function blockInnerHtml(block, rIdx, bIdx) {
+      const attr = `contenteditable="true" data-r="${rIdx}" data-b="${bIdx}"`;
+      switch (block.type) {
+        case "banner":
+          return customBannerDataUrl
+            ? `<div class="el-banner"><img src="${customBannerDataUrl}" alt="Header Banner"></div>`
+            : `<div class="el-banner">Click "Upload Banner" in the sidebar to add art</div>`;
+        case "section":
+          return `<div class="el-section"><span class="doodle-mini">${activeDoodleSvg}</span><span ${attr}>${block.label}</span></div>`;
+        case "prompt":
+          return `<div class="el-prompt"><div class="el-prompt-label" ${attr}>${block.label}</div><div class="el-line"></div></div>`;
+        case "multiline":
+          return `<div class="el-multiline"><div class="el-prompt-label" ${attr}>${block.label}</div><div class="el-line"></div><div class="el-line"></div><div class="el-line"></div></div>`;
+        case "favs":
+          return `<div class="el-favs">
+            <div class="el-fav-row">Color:</div><div class="el-fav-row">Food:</div>
+            <div class="el-fav-row">Book:</div><div class="el-fav-row">Animal:</div>
+            <div class="el-fav-row">Game:</div><div class="el-fav-row">Song:</div>
+          </div>`;
+        case "tot":
+          return `<div class="el-tot">
+            <div class="el-tot-item"><span><span class="el-cb"></span>Early Bird</span><span>Night Owl<span class="el-cb"></span></span></div>
+            <div class="el-tot-item"><span><span class="el-cb"></span>Sweet</span><span>Salty<span class="el-cb"></span></span></div>
+            <div class="el-tot-item"><span><span class="el-cb"></span>Drawing</span><span>Building<span class="el-cb"></span></span></div>
+            <div class="el-tot-item"><span><span class="el-cb"></span>Dogs</span><span>Cats<span class="el-cb"></span></span></div>
+          </div>`;
+        case "doodle":
+          return `<div class="el-doodle"><div class="el-box-head" ${attr}>${block.label}</div></div>`;
+        case "sig":
+          return `<div class="el-sig"><div><div class="el-sig-label" ${attr}>${block.label}</div></div><div><div class="el-sig-label">Date</div></div></div>`;
+        default:
+          return "";
+      }
+    }
+
+    // Visual SVG Icons for Row Layout Proportions (No confusing fractions!)
+    const layoutIcons = {
+      "1":   `<svg width="20" height="13" viewBox="0 0 24 16" fill="currentColor"><rect x="1" y="2" width="22" height="12" rx="2"/></svg>`,
+      "1-1": `<svg width="20" height="13" viewBox="0 0 24 16" fill="currentColor"><rect x="1" y="2" width="10" height="12" rx="2"/><rect x="13" y="2" width="10" height="12" rx="2"/></svg>`,
+      "1-2": `<svg width="20" height="13" viewBox="0 0 24 16" fill="currentColor"><rect x="1" y="2" width="6.5" height="12" rx="2"/><rect x="9.5" y="2" width="13.5" height="12" rx="2"/></svg>`,
+      "2-1": `<svg width="20" height="13" viewBox="0 0 24 16" fill="currentColor"><rect x="1" y="2" width="13.5" height="12" rx="2"/><rect x="16.5" y="2" width="6.5" height="12" rx="2"/></svg>`
+    };
+
+    function renderCanvas() {
+      canvas.innerHTML = "";
+      if (rows.length === 0) {
+        canvas.innerHTML = `<div class="empty-hint">Drag or tap elements from the left panel to build your A5 page!</div>`;
+        updateHeightMeter();
+        return;
+      }
+
+      rows.forEach((row, rIdx) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "b-row";
+        rowEl.dataset.layout = row.layout;
+
+        // Floating Toolbar with Visual Proportion Icons
+        const tb = document.createElement("div");
+        tb.className = "row-toolbar";
+        ["1", "1-1", "1-2", "2-1"].forEach((code) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `rt-btn ${row.layout === code ? "active" : ""}`;
+          btn.innerHTML = layoutIcons[code];
+          btn.title = code === "1" ? "Full Width" : code === "1-1" ? "Even Split" : code === "1-2" ? "Small + Big" : "Big + Small";
+          btn.onclick = () => {
+            row.layout = code;
+            if (code === "1") {
+              row.blocks = [row.blocks[0]];
+            } else if (row.blocks.length < 2) {
+              row.blocks.push(createBlockDefault("prompt"));
+            }
+            saveState();
+            renderCanvas();
+          };
+          tb.appendChild(btn);
+        });
+
+        const sep = document.createElement("span");
+        sep.className = "rt-sep";
+        tb.appendChild(sep);
+
+        const upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "rt-btn";
+        upBtn.textContent = "▲";
+        upBtn.title = "Move Up";
+        upBtn.onclick = () => {
+          if (rIdx > 0) {
+            [rows[rIdx - 1], rows[rIdx]] = [rows[rIdx], rows[rIdx - 1]];
+            saveState();
+            renderCanvas();
+          }
+        };
+        tb.appendChild(upBtn);
+
+        const dnBtn = document.createElement("button");
+        dnBtn.type = "button";
+        dnBtn.className = "rt-btn";
+        dnBtn.textContent = "▼";
+        dnBtn.title = "Move Down";
+        dnBtn.onclick = () => {
+          if (rIdx < rows.length - 1) {
+            [rows[rIdx + 1], rows[rIdx]] = [rows[rIdx], rows[rIdx + 1]];
+            saveState();
+            renderCanvas();
+          }
+        };
+        tb.appendChild(dnBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "rt-btn del";
+        delBtn.textContent = "×";
+        delBtn.title = "Delete Row";
+        delBtn.onclick = () => {
+          rows.splice(rIdx, 1);
+          saveState();
+          renderCanvas();
+        };
+        tb.appendChild(delBtn);
+
+        rowEl.appendChild(tb);
+
+        // Render blocks inside the row
+        row.blocks.forEach((block, bIdx) => {
+          const bEl = document.createElement("div");
+          bEl.className = "b-block";
+          bEl.innerHTML = blockInnerHtml(block, rIdx, bIdx);
+          rowEl.appendChild(bEl);
+        });
+
+        canvas.appendChild(rowEl);
+      });
+
+      // Live save editable labels
+      canvas.querySelectorAll("[contenteditable='true']").forEach((el) => {
+        el.addEventListener("input", () => {
+          const r = parseInt(el.dataset.r, 10);
+          const b = parseInt(el.dataset.b, 10);
+          if (rows[r] && rows[r].blocks[b]) {
+            rows[r].blocks[b].label = el.textContent;
+            saveState();
+          }
+        });
+      });
+
+      updateHeightMeter();
+    }
+
+    function updateHeightMeter() {
+      const sheet = document.getElementById("sheet");
+      const maxH = sheet.clientHeight - 60; // Safe area inside header & padding
+      const usedH = canvas.scrollHeight;
+      const pct = Math.round((usedH / maxH) * 100);
+      meterFill.style.width = `${Math.min(pct, 100)}%`;
+      meterFill.classList.remove("warn", "over");
+      if (pct > 100) {
+        meterFill.classList.add("over");
+        meterText.textContent = `${pct}% — Too tall! Remove a row`;
+      } else if (pct >= 88) {
+        meterFill.classList.add("warn");
+        meterText.textContent = `${pct}% — Almost full`;
+      } else {
+        meterText.textContent = `${pct}% — Safe A5 Height`;
+      }
+    }
+
+    // Drag-and-Drop + Tap-to-Add from Sidebar
+    document.querySelectorAll(".el-item").forEach((item) => {
+      item.addEventListener("dragstart", (e) => {
+        e.dataTransfer.setData("text/plain", item.dataset.type);
+      });
+      item.addEventListener("click", () => {
+        rows.push({ id: `r${Date.now()}`, layout: "1", blocks: [createBlockDefault(item.dataset.type)] });
+        saveState();
+        renderCanvas();
+      });
+    });
+
+    canvas.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      canvas.classList.add("drag-over");
+    });
+    canvas.addEventListener("dragleave", () => canvas.classList.remove("drag-over"));
+    canvas.addEventListener("drop", (e) => {
+      e.preventDefault();
+      canvas.classList.remove("drag-over");
+      const type = e.dataTransfer.getData("text/plain");
+      if (!type) return;
+      rows.push({ id: `r${Date.now()}`, layout: "1", blocks: [createBlockDefault(type)] });
+      saveState();
+      renderCanvas();
+    });
+
+    // Save header title edits
+    pageTitle.addEventListener("input", saveState);
+    pageSubtitle.addEventListener("input", saveState);
+
+    // Custom Banner Upload
+    document.getElementById("upload-banner-btn").onclick = () => {
+      document.getElementById("banner-file-input").click();
+    };
+    document.getElementById("banner-file-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        customBannerDataUrl = ev.target.result;
+        localStorage.setItem("journal_studio_banner_img", customBannerDataUrl);
+        renderCanvas();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    // Export / Import JSON & Clear
+    document.getElementById("export-btn").onclick = () => {
+      const payload = { title: pageTitle.textContent, subtitle: pageSubtitle.textContent, rows };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "my-a5-layout.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("import-btn").onclick = () => {
+      document.getElementById("import-file-input").click();
+    };
+    document.getElementById("import-file-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.rows)) {
+            rows = data.rows;
+            if (data.title) pageTitle.textContent = data.title;
+            if (data.subtitle) pageSubtitle.textContent = data.subtitle;
+            saveState();
+            renderCanvas();
+          }
+        } catch {
+          alert("Invalid layout JSON file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("clear-btn").onclick = () => {
+      if (confirm("Clear all rows on this page?")) {
+        rows = [];
+        saveState();
+        renderCanvas();
+      }
+    };
+
+    // Sync with Shared Vibe Engine
+    window.addEventListener("bujo:vibechange", (e) => {
+      activeDoodleSvg = e.detail.doodle ? (e.detail.doodle.dividerSvg || "") : "";
+      renderCanvas();
+    });
+
+    window.JournalStudio.init({ defaultSide: "right" });
+  </script>
+</body>
+</html>
