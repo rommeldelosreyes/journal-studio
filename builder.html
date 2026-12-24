@@ -131,9 +131,7 @@
       align-items: start;
     }
     @media (max-width: 1024px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
+      .workspace { grid-template-columns: 1fr; }
       .guide-panel { order: 3; }
     }
 
@@ -328,6 +326,43 @@
     }
     .bctrl.del { color: #dc2626; border-color: #fecaca; }
 
+    /* Bottom Drag-to-Extend Resize Handle */
+    .resize-handle {
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 10px;
+      border-radius: 999px;
+      background: #0f766e;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2);
+      cursor: ns-resize;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    .resize-handle::after {
+      content: '';
+      width: 18px;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.9);
+    }
+    .block:hover .resize-handle,
+    .block.resizing .resize-handle {
+      opacity: 1;
+    }
+    .block.resizing {
+      outline: 1.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     [contenteditable="true"]:focus {
       outline: 1px solid var(--accent);
       background: rgba(204, 251, 241, 0.18);
@@ -430,7 +465,8 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 2mm;
-      min-height: 28mm;
+      min-height: 20mm;
+      height: 28mm;
       background-image: radial-gradient(#cbd5e1 0.6px, transparent 0.6px);
       background-size: 4mm 4mm;
     }
@@ -444,7 +480,7 @@
       border-radius: 3px;
     }
 
-    /* New: Weekly Habit Tracker */
+    /* Weekly Habit Tracker */
     .b-tracker {
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -483,7 +519,7 @@
       border-radius: 50%;
     }
 
-    /* New: Custom / Money Table */
+    /* Custom / Money Table */
     .b-table {
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -520,7 +556,7 @@
     }
     .b-table tr:last-child td { border-bottom: none; }
 
-    /* New: Numbered / Gratitude List */
+    /* Numbered / Gratitude List */
     .b-list {
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -538,6 +574,7 @@
       gap: 2mm;
       margin-bottom: 1.5mm;
     }
+    .b-list-row:last-child { margin-bottom: 0; }
     .b-list-num {
       width: 4.5mm;
       height: 4.5mm;
@@ -606,7 +643,7 @@
     @page { size: A5 portrait; margin: 0; }
     @media print {
       body { background: #fff; }
-      .toolbar, .sidebar, .guide-panel, .block-controls, .rh-remove { display: none !important; }
+      .toolbar, .sidebar, .guide-panel, .block-controls, .rh-remove, .resize-handle { display: none !important; }
       .workspace { display: block; margin: 0; padding: 0; }
       .canvas-wrap { padding: 0; display: block; }
       .a5-page {
@@ -749,6 +786,8 @@
     const rhLeft = document.getElementById('rhLeft');
     const rhRight = document.getElementById('rhRight');
 
+    const RESIZABLE_TYPES = new Set(['table', 'doodle', 'multi', 'list']);
+
     let customBannerSrc = '';
     let dragSourceBlock = null;
     let dragPaletteType = null;
@@ -808,9 +847,7 @@
       switch (type) {
         case 'banner': {
           const src = data.src || customBannerSrc;
-          if (src) {
-            return `<div class="b-banner"><img src="${src}" alt="Banner" /></div>`;
-          }
+          if (src) return `<div class="b-banner"><img src="${src}" alt="Banner" /></div>`;
           return `<div class="b-banner">Banner Slot (18mm) — Click "Upload Banner" to add an image</div>`;
         }
         case 'title':
@@ -820,13 +857,17 @@
         case 'multi':
           return `<div class="b-multi">
             <div class="lbl" contenteditable="true">${data.label || 'What is your favorite memory?'}</div>
-            <div class="mline"></div><div class="mline"></div><div class="mline"></div>
+            <div class="mlines">${'<div class="mline"></div>'.repeat(data.count || 3)}</div>
           </div>`;
-        case 'list':
+        case 'list': {
+          const count = data.count || 5;
           return `<div class="b-list">
             <div class="lbl" contenteditable="true">${data.label || 'Gratitude / Top 5 List'}</div>
-            ${[1,2,3,4,5].map(n => `<div class="b-list-row"><span class="b-list-num">${n}</span><span class="b-list-line"></span></div>`).join('')}
+            <div class="b-list-rows">
+              ${Array.from({ length: count }, (_, i) => `<div class="b-list-row"><span class="b-list-num">${i + 1}</span><span class="b-list-line"></span></div>`).join('')}
+            </div>
           </div>`;
+        }
         case 'favorites':
           return `<div class="b-favs">
             ${['Food','Color','Song','Hobby'].map(f => `<div class="b-fav-cell"><div class="flbl" contenteditable="true">${f}</div><div class="fval"></div></div>`).join('')}
@@ -854,7 +895,7 @@
                 <th contenteditable="true">Amount</th>
               </tr></thead>
               <tbody>
-                ${'<tr><td></td><td></td><td></td><td></td></tr>'.repeat(5)}
+                ${'<tr><td></td><td></td><td></td><td></td></tr>'.repeat(data.count || 5)}
               </tbody>
             </table>
           </div>`;
@@ -871,38 +912,115 @@
           </div>`;
         case 'doodle':
         default:
-          return `<div class="b-doodle"><span class="lbl" contenteditable="true">${data.label || 'Notes / Doodle'}</span></div>`;
+          return `<div class="b-doodle" style="height:${data.height || '28mm'}"><span class="lbl" contenteditable="true">${data.label || 'Notes / Doodle'}</span></div>`;
       }
     }
 
-    function createBlock(type, data = {}) {
-      const el = document.createElement('div');
-      el.className = 'block';
-      el.draggable = true;
-      el.dataset.type = type;
-      if (data.src) el.dataset.src = data.src;
+    /* ---------- Bottom Resize Logic ---------- */
+    function attachResizeHandle(el) {
+      const handle = el.querySelector('.resize-handle');
+      if (!handle) return;
 
-      el.innerHTML = `
-        <div class="block-controls">
-          <button class="bctrl up" title="Move up">↑</button>
-          <button class="bctrl down" title="Move down">↓</button>
-          <button class="bctrl del" title="Delete">×</button>
-        </div>
-        ${renderInner(type, data)}
-      `;
+      handle.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
 
-      el.querySelector('.up').addEventListener('click', () => {
+        const type = el.dataset.type;
+        const startY = e.clientY;
+        el.draggable = false;
+        el.classList.add('resizing');
+
+        // Snapshot initial state
+        let startHeight = 0;
+        let startCount = 0;
+        if (type === 'doodle') {
+          startHeight = el.querySelector('.b-doodle').getBoundingClientRect().height;
+        } else if (type === 'table') {
+          startCount = el.querySelectorAll('tbody tr').length;
+        } else if (type === 'multi') {
+          startCount = el.querySelectorAll('.mline').length;
+        } else if (type === 'list') {
+          startCount = el.querySelectorAll('.b-list-row').length;
+        }
+
+        const stepPx = 22; // approx 6mm per row/line drag
+
+        function onMove(ev) {
+          const dy = ev.clientY - startY;
+
+          if (type === 'doodle') {
+            const nextH = Math.max(75, Math.min(680, startHeight + dy));
+            el.querySelector('.b-doodle').style.height = `${Math.round(nextH)}px`;
+            return;
+          }
+
+          const targetCount = Math.max(1, Math.min(28, startCount + Math.round(dy / stepPx)));
+
+          if (type === 'table') {
+            const tbody = el.querySelector('tbody');
+            const colCount = el.querySelectorAll('thead th').length || 4;
+            while (tbody.children.length < targetCount) {
+              const tr = document.createElement('tr');
+              tr.innerHTML = '<td></td>'.repeat(colCount);
+              tbody.appendChild(tr);
+            }
+            while (tbody.children.length > targetCount) {
+              tbody.lastElementChild.remove();
+            }
+          } else if (type === 'multi') {
+            const wrap = el.querySelector('.mlines');
+            while (wrap.children.length < targetCount) {
+              const div = document.createElement('div');
+              div.className = 'mline';
+              wrap.appendChild(div);
+            }
+            while (wrap.children.length > targetCount) {
+              wrap.lastElementChild.remove();
+            }
+          } else if (type === 'list') {
+            const wrap = el.querySelector('.b-list-rows');
+            while (wrap.children.length < targetCount) {
+              const n = wrap.children.length + 1;
+              const row = document.createElement('div');
+              row.className = 'b-list-row';
+              row.innerHTML = `<span class="b-list-num">${n}</span><span class="b-list-line"></span>`;
+              wrap.appendChild(row);
+            }
+            while (wrap.children.length > targetCount) {
+              wrap.lastElementChild.remove();
+            }
+          }
+        }
+
+        function onUp() {
+          el.classList.remove('resizing');
+          el.draggable = true;
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        }
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+    }
+
+    function wireBlockEvents(el) {
+      el.querySelector('.up')?.addEventListener('click', () => {
         if (el.previousElementSibling) blocksList.insertBefore(el, el.previousElementSibling);
       });
-      el.querySelector('.down').addEventListener('click', () => {
+      el.querySelector('.down')?.addEventListener('click', () => {
         if (el.nextElementSibling) blocksList.insertBefore(el.nextElementSibling, el);
       });
-      el.querySelector('.del').addEventListener('click', () => {
+      el.querySelector('.del')?.addEventListener('click', () => {
         el.remove();
         syncEmptyHint();
       });
 
       el.addEventListener('dragstart', (e) => {
+        if (el.classList.contains('resizing')) {
+          e.preventDefault();
+          return;
+        }
         dragSourceBlock = el;
         dragPaletteType = null;
         el.classList.add('dragging');
@@ -912,6 +1030,32 @@
         el.classList.remove('dragging');
         dragSourceBlock = null;
       });
+
+      attachResizeHandle(el);
+    }
+
+    function createBlock(type, data = {}) {
+      const el = document.createElement('div');
+      el.className = 'block';
+      el.draggable = true;
+      el.dataset.type = type;
+      if (data.src) el.dataset.src = data.src;
+
+      const resizeBtn = RESIZABLE_TYPES.has(type)
+        ? `<div class="resize-handle" title="Drag down or up to resize"></div>`
+        : '';
+
+      el.innerHTML = `
+        <div class="block-controls">
+          <button class="bctrl up" title="Move up">↑</button>
+          <button class="bctrl down" title="Move down">↓</button>
+          <button class="bctrl del" title="Delete">×</button>
+        </div>
+        ${renderInner(type, data)}
+        ${resizeBtn}
+      `;
+
+      wireBlockEvents(el);
       return el;
     }
 
@@ -1060,17 +1204,16 @@
           blocksList.innerHTML = '';
           (data.blocks || []).forEach((b) => {
             const el = createBlock(b.type, { src: b.src, keepPosition: true });
-            if (b.html) el.innerHTML = b.html;
-            el.querySelector('.up')?.addEventListener('click', () => {
-              if (el.previousElementSibling) blocksList.insertBefore(el, el.previousElementSibling);
-            });
-            el.querySelector('.down')?.addEventListener('click', () => {
-              if (el.nextElementSibling) blocksList.insertBefore(el.nextElementSibling, el);
-            });
-            el.querySelector('.del')?.addEventListener('click', () => {
-              el.remove();
-              syncEmptyHint();
-            });
+            if (b.html) {
+              el.innerHTML = b.html;
+              if (RESIZABLE_TYPES.has(b.type) && !el.querySelector('.resize-handle')) {
+                const h = document.createElement('div');
+                h.className = 'resize-handle';
+                h.title = 'Drag down or up to resize';
+                el.appendChild(h);
+              }
+              wireBlockEvents(el);
+            }
             blocksList.appendChild(el);
           });
           syncEmptyHint();
