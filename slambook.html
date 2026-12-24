@@ -104,83 +104,88 @@
       background: #ffffff;
     }
 
-    /* --- 4-PAGE AUTOGRAPH BOOK STYLES --- */
+    /* --- COMPACT 4-PAGE AUTOGRAPH BOOK STYLES (ZERO OVERFLOW) --- */
     .ab-body {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 3mm;
+      gap: 1.8mm;
+      overflow: hidden;
     }
 
     .ab-header-bar {
       display: grid;
-      grid-template-columns: 30mm 1fr 40mm;
-      gap: 2.5mm;
-      border: 0.7pt solid var(--rule-line);
+      grid-template-columns: 28mm 1fr 38mm;
+      gap: 2mm;
+      border: 0.6pt solid var(--rule-line);
       background-color: var(--tint-bg);
-      border-radius: 5px;
-      padding: 2mm 2.5mm;
+      border-radius: 4px;
+      padding: 1.2mm 2mm;
     }
 
     .ab-hb-field {
       display: flex;
       align-items: baseline;
-      gap: 1.2mm;
-      font-size: 7pt;
+      gap: 1mm;
+      font-size: 6.4pt;
       font-weight: 700;
       color: var(--primary-ink);
     }
 
     .ab-hb-line {
       flex: 1;
-      border-bottom: 0.6pt solid var(--rule-line);
-      height: 4.5mm;
+      border-bottom: 0.55pt solid var(--rule-line);
+      height: 3.4mm;
     }
 
     .ab-motto-box {
-      border: 0.9pt solid var(--accent-ink);
+      border: 0.8pt solid var(--accent-ink);
       background-color: var(--tint-bg);
-      border-radius: 6px;
-      padding: 2mm 3mm 2.5mm 3mm;
+      border-radius: 4px;
+      padding: 1.2mm 2.2mm 1.5mm 2.2mm;
     }
 
     .ab-motto-label {
-      font-size: 6.8pt;
+      font-size: 6pt;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       color: var(--accent-ink);
-      margin-bottom: 1mm;
+      margin-bottom: 0.4mm;
     }
 
     .ab-motto-line {
-      border-bottom: 0.6pt dashed var(--rule-line);
-      height: 7.5mm;
+      border-bottom: 0.55pt dashed var(--rule-line);
+      height: 5.2mm;
       width: 100%;
     }
 
     .ab-section-title {
       display: flex;
       align-items: center;
-      gap: 1.8mm;
+      gap: 1.4mm;
       background-color: var(--header-bg);
       color: var(--primary-ink);
-      font-size: 7.6pt;
+      font-size: 6.6pt;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      padding: 1.3mm 2.5mm;
-      border-radius: 4px;
-      border-left: 3pt solid var(--accent-ink);
+      letter-spacing: 0.4px;
+      padding: 0.9mm 2mm;
+      border-radius: 3px;
+      border-left: 2.5pt solid var(--accent-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .ab-section-title .doodle-mini {
-      width: 3.5mm;
-      height: 3.5mm;
+      width: 3mm;
+      height: 3mm;
       color: var(--accent-ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .ab-section-title .doodle-mini svg {
@@ -195,68 +200,86 @@
     .ab-list {
       display: flex;
       flex-direction: column;
-      gap: 2.2mm;
+      gap: 1.4mm;
     }
 
     .ab-row {
       display: flex;
       flex-direction: column;
-      border: 0.65pt solid var(--rule-line);
+      border: 0.55pt solid var(--rule-line);
       background-color: #ffffff;
-      border-radius: 5px;
-      padding: 1.5mm 2.5mm 2mm 2.5mm;
+      border-radius: 4px;
+      padding: 1mm 1.8mm 1.2mm 1.8mm;
+    }
+
+    .ab-row-inline {
+      display: flex;
+      align-items: baseline;
+      gap: 1.4mm;
+      border: 0.55pt solid var(--rule-line);
+      background-color: #ffffff;
+      border-radius: 4px;
+      padding: 1.1mm 1.8mm;
+      min-height: 7.4mm;
     }
 
     .ab-q {
-      font-size: 7.2pt;
+      font-size: 6.3pt;
       font-weight: 700;
       color: var(--primary-ink);
-      margin-bottom: 0.8mm;
+      line-height: 1.2;
+      margin-bottom: 0.4mm;
+    }
+
+    .ab-row-inline .ab-q {
+      margin-bottom: 0;
+      white-space: nowrap;
     }
 
     .ab-line {
-      border-bottom: 0.6pt dashed var(--rule-line);
-      height: 7.2mm;
+      flex: 1;
+      border-bottom: 0.55pt dashed var(--rule-line);
+      height: 4.8mm;
       width: 100%;
     }
 
     .ab-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 2mm 2.5mm;
+      gap: 1.4mm 1.8mm;
     }
 
     .ab-colors-inline {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 3mm;
+      gap: 2mm;
       width: 100%;
     }
 
     .ab-color-slot {
       display: flex;
       align-items: baseline;
-      gap: 1.2mm;
-      font-size: 7pt;
+      gap: 1mm;
+      font-size: 6.1pt;
       font-weight: 700;
       color: var(--accent-ink);
     }
 
     .ab-color-slot .ab-line {
-      height: 6mm;
+      height: 4.4mm;
     }
 
     /* Page 4: Big Doodle/Emoji/Time Capsule Boxes */
     .ab-mini-grid-top {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 3mm;
-      height: 58mm;
+      gap: 2.5mm;
+      height: 54mm;
     }
 
     .ab-mini-box {
-      border: 0.85pt solid var(--primary-ink);
-      border-radius: 6px;
+      border: 0.8pt solid var(--primary-ink);
+      border-radius: 5px;
       background-color: #ffffff;
       display: flex;
       flex-direction: column;
@@ -270,18 +293,18 @@
     .ab-mini-head {
       background-color: var(--header-bg);
       color: var(--primary-ink);
-      font-size: 6.6pt;
+      font-size: 6.2pt;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.35px;
       text-align: center;
-      padding: 1.3mm 1.5mm;
-      border-bottom: 0.65pt solid var(--rule-line);
+      padding: 1.1mm 1.2mm;
+      border-bottom: 0.6pt solid var(--rule-line);
     }
 
     .ab-mini-lines {
       flex: 1;
-      padding: 1mm 2.8mm 2mm 2.8mm;
+      padding: 1mm 2.5mm 1.8mm 2.5mm;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -293,11 +316,11 @@
       width: 100%;
     }
 
-    /* Page 4: Generous 1/4+ Page Testimonial Box */
+    /* Page 4: Generous Testimonial Box */
     .ab-testimonial-box {
       flex: 1;
-      min-height: 68mm;
-      border: 1.1pt solid var(--primary-ink);
+      min-height: 66mm;
+      border: 1pt solid var(--primary-ink);
       border-radius: 6px;
       background-color: var(--tint-bg);
       display: flex;
@@ -308,46 +331,46 @@
     .ab-test-head {
       background-color: var(--header-bg);
       color: var(--primary-ink);
-      font-size: 7.4pt;
+      font-size: 7pt;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.45px;
       text-align: center;
-      padding: 1.5mm;
-      border-bottom: 0.7pt solid var(--rule-line);
+      padding: 1.3mm;
+      border-bottom: 0.65pt solid var(--rule-line);
     }
 
     .ab-test-lines {
       flex: 1;
-      padding: 1.5mm 3mm 1mm 3mm;
+      padding: 1.2mm 2.8mm 0.8mm 2.8mm;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
 
     .ab-test-line {
-      border-bottom: 0.6pt dashed var(--rule-line);
+      border-bottom: 0.55pt dashed var(--rule-line);
       flex: 1;
       width: 100%;
     }
 
     .ab-sig-row {
       display: grid;
-      grid-template-columns: 1fr 34mm;
-      gap: 5mm;
-      padding: 3mm 3.5mm 2mm 3.5mm;
+      grid-template-columns: 1fr 32mm;
+      gap: 4mm;
+      padding: 2.5mm 3mm 1.8mm 3mm;
       align-items: end;
       background: #ffffff;
-      border-top: 0.65pt solid var(--rule-line);
+      border-top: 0.6pt solid var(--rule-line);
     }
 
     .ab-sig-label {
-      font-size: 6.2pt;
+      font-size: 6pt;
       font-weight: 800;
       text-transform: uppercase;
       color: var(--accent-ink);
-      border-top: 0.65pt solid var(--rule-line);
-      padding-top: 0.8mm;
+      border-top: 0.6pt solid var(--rule-line);
+      padding-top: 0.7mm;
       text-align: center;
     }
 
@@ -459,8 +482,19 @@
                     <div class="ab-hb-field">School:<span class="ab-hb-line"></span></div>
                   </div>
 
+                  <div class="ab-grid-2">
+                    <div class="ab-row">
+                      <span class="ab-q">What is your nickname?</span>
+                      <div class="ab-line"></div>
+                    </div>
+                    <div class="ab-row">
+                      <span class="ab-q">When is your birthday?</span>
+                      <div class="ab-line"></div>
+                    </div>
+                  </div>
+
                   <div class="ab-motto-box">
-                    <div class="ab-motto-label">✦ My Life Verse / Motto</div>
+                    <div class="ab-motto-label">✦ What is your life verse or motto?</div>
                     <div class="ab-motto-line"></div>
                     <div class="ab-motto-line"></div>
                   </div>
@@ -469,58 +503,66 @@
                     <span class="doodle-mini" data-doodle-slot="divider"></span>
                     <span>Favorites &amp; Canteen</span>
                   </div>
-                  <div class="ab-list">
-                    <div class="ab-row">
-                      <span class="ab-q">Top 3 colors right now:</span>
-                      <div class="ab-colors-inline">
-                        <div class="ab-color-slot">1.<span class="ab-line"></span></div>
-                        <div class="ab-color-slot">2.<span class="ab-line"></span></div>
-                        <div class="ab-color-slot">3.<span class="ab-line"></span></div>
-                      </div>
+                  <div class="ab-row">
+                    <span class="ab-q">What are your top 3 colors right now?</span>
+                    <div class="ab-colors-inline">
+                      <div class="ab-color-slot">1.<span class="ab-line"></span></div>
+                      <div class="ab-color-slot">2.<span class="ab-line"></span></div>
+                      <div class="ab-color-slot">3.<span class="ab-line"></span></div>
                     </div>
+                  </div>
+                  <div class="ab-grid-2">
                     <div class="ab-row">
-                      <span class="ab-q">One snack for life:</span>
+                      <span class="ab-q">If you could eat one snack for life?</span>
                       <div class="ab-line"></div>
                     </div>
                     <div class="ab-row">
-                      <span class="ab-q">Canteen must-buy:</span>
+                      <span class="ab-q">What is your canteen must-buy?</span>
                       <div class="ab-line"></div>
                     </div>
                     <div class="ab-row">
-                      <span class="ab-q">₱50 ultimate snack combo:</span>
+                      <span class="ab-q">What is your ₱50 snack combo?</span>
                       <div class="ab-line"></div>
                     </div>
                     <div class="ab-row">
-                      <span class="ab-q">Most-used emoji:</span>
+                      <span class="ab-q">What is your favorite drink?</span>
+                      <div class="ab-line"></div>
+                    </div>
+                    <div class="ab-row">
+                      <span class="ab-q">What is your most-used emoji?</span>
+                      <div class="ab-line"></div>
+                    </div>
+                    <div class="ab-row">
+                      <span class="ab-q">What is your favorite subject?</span>
                       <div class="ab-line"></div>
                     </div>
                   </div>
 
                   <div class="ab-section-title">
                     <span class="doodle-mini" data-doodle-slot="divider"></span>
-                    <span>Teacher Awards (Name Only)</span>
+                    <span>Teacher Awards (Write Name Only)</span>
                   </div>
                   <div class="ab-grid-2">
                     <div class="ab-row">
-                      <span class="ab-q">Kindest:</span>
+                      <span class="ab-q">Who is the kindest teacher?</span>
                       <div class="ab-line"></div>
                     </div>
                     <div class="ab-row">
-                      <span class="ab-q">Best dressed / Good-looking:</span>
+                      <span class="ab-q">Who is the best dressed?</span>
                       <div class="ab-line"></div>
                     </div>
                     <div class="ab-row">
-                      <span class="ab-q">Strictest:</span>
+                      <span class="ab-q">Who is the strictest teacher?</span>
                       <div class="ab-line"></div>
                     </div>
                     <div class="ab-row">
-                      <span class="ab-q">Funniest:</span>
+                      <span class="ab-q">Who is the funniest teacher?</span>
                       <div class="ab-line"></div>
                     </div>
                   </div>
-                  <div class="ab-row">
-                    <span class="ab-q">Secretly a superhero:</span>
-                    <div class="ab-line"></div>
+                  <div class="ab-row-inline">
+                    <span class="ab-q">Which teacher is secretly a superhero?</span>
+                    <span class="ab-line"></span>
                   </div>
                 </div>
               </div>
@@ -549,18 +591,16 @@
                   </div>
                   <div class="ab-list">
                     <div class="ab-row">
-                      <span class="ab-q">Funniest thing in class / said by a classmate:</span>
-                      <div class="ab-line"></div>
-                      <div class="ab-line"></div>
-                    </div>
-                    <div class="ab-row">
-                      <span class="ab-q">Favorite school event (Family Day, UN, Intrams):</span>
-                      <div class="ab-line"></div>
+                      <span class="ab-q">What was the funniest thing that happened in class?</span>
                       <div class="ab-line"></div>
                     </div>
                     <div class="ab-row">
-                      <span class="ab-q">One nice word for the book owner:</span>
+                      <span class="ab-q">What was your favorite school event (Family Day, UN, Intrams)?</span>
                       <div class="ab-line"></div>
+                    </div>
+                    <div class="ab-row-inline">
+                      <span class="ab-q">One nice word for the book owner?</span>
+                      <span class="ab-line"></span>
                     </div>
                   </div>
 
@@ -568,38 +608,40 @@
                     <span class="doodle-mini" data-doodle-slot="divider"></span>
                     <span>If I Were / Imagination</span>
                   </div>
-                  <div class="ab-list" style="flex: 1;">
+                  <div class="ab-list">
                     <div class="ab-row">
-                      <span class="ab-q">Ice cream flavor &amp; why:</span>
-                      <div class="ab-line"></div>
-                      <div class="ab-line"></div>
-                    </div>
-                    <div class="ab-row">
-                      <span class="ab-q">Dream pet (real or mythical):</span>
+                      <span class="ab-q">If you invented an ice cream flavor, what would it be and why?</span>
                       <div class="ab-line"></div>
                     </div>
                     <div class="ab-grid-2">
                       <div class="ab-row">
-                        <span class="ab-q">1-day superpower:</span>
+                        <span class="ab-q">What is your dream pet (real or mythical)?</span>
                         <div class="ab-line"></div>
                       </div>
                       <div class="ab-row">
-                        <span class="ab-q">Hero name:</span>
+                        <span class="ab-q">What is your secret talent?</span>
+                        <div class="ab-line"></div>
+                      </div>
+                      <div class="ab-row">
+                        <span class="ab-q">What 1-day superpower do you want?</span>
+                        <div class="ab-line"></div>
+                      </div>
+                      <div class="ab-row">
+                        <span class="ab-q">What would your superhero name be?</span>
                         <div class="ab-line"></div>
                       </div>
                     </div>
                     <div class="ab-row">
-                      <span class="ab-q">Cartoon character swap (1 week):</span>
+                      <span class="ab-q">Which cartoon character would you swap lives with for 1 week?</span>
                       <div class="ab-line"></div>
                     </div>
                     <div class="ab-row">
-                      <span class="ab-q">Treasure chest in the garden — what's inside?</span>
-                      <div class="ab-line"></div>
+                      <span class="ab-q">If you dug up a treasure chest in your garden, what's inside?</span>
                       <div class="ab-line"></div>
                     </div>
-                    <div class="ab-row">
-                      <span class="ab-q">Secret talent:</span>
-                      <div class="ab-line"></div>
+                    <div class="ab-row-inline">
+                      <span class="ab-q">What is your favorite game or sport?</span>
+                      <span class="ab-line"></span>
                     </div>
                   </div>
                 </div>
@@ -629,16 +671,16 @@
                   </div>
                   <div class="ab-list">
                     <div class="ab-row">
-                      <span class="ab-q">3 things to bring:</span>
+                      <span class="ab-q">What 3 things would you bring to a desert island?</span>
                       <div class="ab-colors-inline">
                         <div class="ab-color-slot">1.<span class="ab-line"></span></div>
                         <div class="ab-color-slot">2.<span class="ab-line"></span></div>
                         <div class="ab-color-slot">3.<span class="ab-line"></span></div>
                       </div>
                     </div>
-                    <div class="ab-row">
-                      <span class="ab-q">Book / movie character helper:</span>
-                      <div class="ab-line"></div>
+                    <div class="ab-row-inline">
+                      <span class="ab-q">Which book or movie character would help you?</span>
+                      <span class="ab-line"></span>
                     </div>
                   </div>
 
@@ -646,30 +688,29 @@
                     <span class="doodle-mini" data-doodle-slot="divider"></span>
                     <span>Time Machine &amp; Summer</span>
                   </div>
-                  <div class="ab-list" style="flex: 1;">
+                  <div class="ab-list">
                     <div class="ab-row">
-                      <span class="ab-q">Time machine destination:</span>
-                      <div class="ab-line"></div>
+                      <span class="ab-q">Where would you go in a time machine?</span>
                       <div class="ab-line"></div>
                     </div>
                     <div class="ab-row">
-                      <span class="ab-q">Want to invent:</span>
-                      <div class="ab-line"></div>
-                      <div class="ab-line"></div>
-                    </div>
-                    <div class="ab-row">
-                      <span class="ab-q">First thing to do on summer break:</span>
-                      <div class="ab-line"></div>
+                      <span class="ab-q">What cool thing do you want to invent someday?</span>
                       <div class="ab-line"></div>
                     </div>
                     <div class="ab-row">
-                      <span class="ab-q">PH vacation spot:</span>
-                      <div class="ab-line"></div>
+                      <span class="ab-q">What is the first thing you'll do on summer break?</span>
                       <div class="ab-line"></div>
                     </div>
                     <div class="ab-row">
-                      <span class="ab-q">Where we'll be in 5 years:</span>
+                      <span class="ab-q">Which spot in the Philippines do you want to visit?</span>
                       <div class="ab-line"></div>
+                    </div>
+                    <div class="ab-row">
+                      <span class="ab-q">Where do you think we will be in 5 years?</span>
+                      <div class="ab-line"></div>
+                    </div>
+                    <div class="ab-row">
+                      <span class="ab-q">What do you want to be when you grow up?</span>
                       <div class="ab-line"></div>
                     </div>
                   </div>
