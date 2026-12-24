@@ -1,1036 +1,1096 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>A5 Page Builder — Journal Studio</title>
-  <link rel="stylesheet" href="shared.css?v=3">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom A5 Page Builder — Journal Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
-    /* --- BUILDER 3-COLUMN WORKSPACE (DESKTOP) / STACKED (MOBILE) --- */
-    .builder-layout {
-      width: 100%;
+    :root {
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --accent-2: #be123c;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --canvas-bg: #ffffff;
+      --ui-bg: #f1f5f9;
+      --page-font: 'Quicksand', sans-serif;
+      --pad-left: 13.5mm;
+      --pad-right: 8mm;
+      --pad-top: 8mm;
+      --pad-bottom: 8mm;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--ui-bg);
+      color: var(--ink);
+    }
+
+    /* ---------- Top Toolbar ---------- */
+    .toolbar {
       max-width: 1280px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      padding: 12px 10px 36px 10px;
-    }
-
-    @media (min-width: 1060px) {
-      .builder-layout {
-        flex-direction: row;
-        align-items: flex-start;
-        justify-content: center;
-        gap: 20px;
-      }
-    }
-
-    /* --- LEFT SIDEBAR: ELEMENTS PALETTE --- */
-    .elements-panel {
-      width: 100%;
-      max-width: 520px;
-      background: #ffffff;
-      color: #111827;
-      border-radius: 10px;
-      padding: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      margin: 14px auto;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
       display: flex;
       flex-direction: column;
       gap: 10px;
-      flex-shrink: 0;
     }
-
-    @media (min-width: 1060px) {
-      .elements-panel {
-        width: 260px;
-        max-height: calc(100vh - 150px);
-        overflow-y: auto;
-        position: sticky;
-        top: 12px;
-      }
-    }
-
-    .panel-title {
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #111827;
-      margin: 0;
-    }
-
-    .panel-sub {
-      font-size: 11px;
-      color: #6b7280;
-      margin: -6px 0 2px 0;
-    }
-
-    .el-cat {
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: #4b5563;
-      margin-top: 4px;
-      padding-bottom: 2px;
-      border-bottom: 1px solid #e5e7eb;
-    }
-
-    .el-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    @media (min-width: 1060px) {
-      .el-list {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .el-item {
+    .toolbar-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      background: #f9fafb;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      padding: 7px 9px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #1f2937;
-      cursor: grab;
-      user-select: none;
-      transition: background 0.12s ease, border-color 0.12s ease;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-
-    .el-item:hover {
-      background: #eff6ff;
-      border-color: #60a5fa;
-    }
-
-    .el-item:active {
-      cursor: grabbing;
-    }
-
-    .el-item-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-
-    .el-grip {
-      color: #9ca3af;
-      font-size: 12px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-
-    .panel-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding-top: 8px;
-      border-top: 1px solid #e5e7eb;
-    }
-
-    .mini-btn {
-      background: #f3f4f6;
-      color: #374151;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      padding: 6px 8px;
-      font-size: 11px;
+    .toolbar-title {
+      font-size: 16px;
       font-weight: 700;
+      color: #0f172a;
+    }
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .field select, .btn {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+    }
+    .btn {
       cursor: pointer;
-      text-align: center;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
     }
-
-    .mini-btn:hover {
-      background: #e5e7eb;
-      color: #111827;
+    .btn:hover { background: #f8fafc; }
+    .btn-primary {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
     }
-
-    .mini-btn.danger {
-      color: #b91c1c;
+    .btn-primary:hover { background: #1e293b; }
+    .btn-soft {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+    .btn-danger {
+      color: #dc2626;
       border-color: #fecaca;
       background: #fef2f2;
     }
-
-    /* --- CENTER COLUMN: PREVIEW + HEIGHT METER --- */
-    .center-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .meter-card {
-      width: 100%;
-      max-width: 492px;
-      background: #16181f;
-      border: 1px solid #323644;
-      border-radius: 8px;
-      padding: 8px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .meter-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: #e5e7eb;
-    }
-
-    .meter-track {
-      width: 100%;
-      height: 8px;
-      background: #334155;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .meter-fill {
-      height: 100%;
-      width: 0%;
-      background: #22c55e;
-      border-radius: 999px;
-      transition: width 0.2s ease, background 0.2s ease;
-    }
-
-    .meter-fill.warn { background: #f59e0b; }
-    .meter-fill.over { background: #ef4444; }
-
-    /* --- A5 CANVAS ROWS & SLOTS --- */
-    .builder-canvas {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 2.2mm;
-      min-height: 40mm;
-      position: relative;
-    }
-
-    .builder-canvas.drag-over {
-      outline: 2px dashed #3b82f6;
-      outline-offset: 2mm;
-      border-radius: 4px;
-    }
-
-    .b-row {
-      position: relative;
-      display: grid;
-      gap: 2.2mm;
-      width: 100%;
-      border: 0.6pt dashed transparent;
-      border-radius: 4px;
-      transition: border-color 0.15s ease;
-    }
-
-    .b-row:hover,
-    .b-row:focus-within {
-      border-color: #93c5fd;
-    }
-
-    .b-row[data-layout="1"]   { grid-template-columns: 1fr; }
-    .b-row[data-layout="1-1"] { grid-template-columns: 1fr 1fr; }
-    .b-row[data-layout="1-2"] { grid-template-columns: 1fr 2fr; }
-    .b-row[data-layout="2-1"] { grid-template-columns: 2fr 1fr; }
-
-    /* Floating Row Layout Toolbar (Screen Only) */
-    .row-toolbar {
-      position: absolute;
-      top: -22px;
-      right: 0;
-      display: none;
-      align-items: center;
-      gap: 3px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 2px 4px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
-      z-index: 15;
-    }
-
-    .b-row:hover .row-toolbar,
-    .b-row:focus-within .row-toolbar {
-      display: flex;
-    }
-
-    .rt-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      color: #475569;
-      border-radius: 4px;
-      padding: 2px 3px;
-      cursor: pointer;
+    .btn-danger:hover { background: #fee2e2; }
+    .toggle-pill {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      font-size: 11px;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* ---------- Workspace ---------- */
+    .workspace {
+      max-width: 1280px;
+      margin: 0 auto 30px;
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: 270px 1fr 230px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .guide-panel { order: 3; }
+    }
+
+    /* ---------- Left Sidebar ---------- */
+    .sidebar {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .sidebar h2 {
+      margin: 0 0 2px;
+      font-size: 13px;
       font-weight: 700;
-      line-height: 1;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .sidebar .sub {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .cat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin: 12px 0 6px;
+    }
+    .palette-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      background: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: grab;
+      user-select: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .palette-item:hover {
+      border-color: var(--accent);
+      background: #f8fafc;
+    }
+    .grip {
+      color: #94a3b8;
+      font-size: 13px;
+      letter-spacing: -1px;
+    }
+    .sidebar-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
     }
 
-    .rt-btn:hover {
-      background: #f1f5f9;
-      color: #0f172a;
+    /* ---------- A5 Canvas ---------- */
+    .canvas-wrap {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      padding: 4px 0 24px;
     }
-
-    .rt-btn.active {
-      background: #dbeafe;
-      border-color: #60a5fa;
-      color: #1d4ed8;
-    }
-
-    .rt-btn.del:hover {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .rt-sep {
-      width: 1px;
-      height: 14px;
-      background: #e2e8f0;
-      margin: 0 1px;
-    }
-
-    /* Block Elements Inside Rows */
-    .b-block {
-      min-width: 0;
+    .a5-page {
+      width: 148mm;
+      min-height: 210mm;
+      background: var(--canvas-bg);
+      padding: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left);
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12);
+      font-family: var(--page-font);
+      position: relative;
       display: flex;
       flex-direction: column;
+      gap: 3mm;
+    }
+    .a5-page.theme-dots {
+      background-image: radial-gradient(#cbd5e1 0.65px, transparent 0.65px);
+      background-size: 5mm 5mm;
+    }
+    .a5-page.theme-grid {
+      background-image:
+        linear-gradient(to right, #e2e8f0 0.5px, transparent 0.5px),
+        linear-gradient(to bottom, #e2e8f0 0.5px, transparent 0.5px);
+      background-size: 5mm 5mm;
+    }
+
+    /* Running Top Header */
+    .running-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 2mm;
+      margin-bottom: 1mm;
       position: relative;
     }
+    .running-header.hidden { display: none; }
+    .rh-left {
+      font-size: 9pt;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+    .rh-right {
+      font-size: 12pt;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .rh-remove {
+      position: absolute;
+      right: -6px;
+      top: -8px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid #fecaca;
+      background: #fff;
+      color: #dc2626;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .running-header:hover .rh-remove { display: flex; }
 
-    [contenteditable="true"]:focus {
-      outline: 1.5px solid #3b82f6;
-      border-radius: 2px;
-      background: rgba(239, 246, 255, 0.65);
+    /* Dropzone */
+    .blocks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3mm;
+      flex: 1;
+      min-height: 140mm;
+    }
+    .blocks-list.drag-over {
+      outline: 2px dashed var(--accent);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+    .empty-hint {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 20mm 8mm;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 10pt;
+      font-family: 'Inter', sans-serif;
     }
 
-    /* 1. Banner Image Block (18mm height) */
-    .el-banner {
+    /* Block Wrapper */
+    .block {
+      position: relative;
+      border-radius: 6px;
+      transition: outline 0.12s;
+    }
+    .block:hover {
+      outline: 1.5px dashed rgba(15, 118, 110, 0.45);
+      outline-offset: 2px;
+    }
+    .block.dragging { opacity: 0.45; }
+    .block-controls {
+      position: absolute;
+      top: -10px;
+      right: 4px;
+      display: none;
+      gap: 3px;
+      z-index: 10;
+    }
+    .block:hover .block-controls { display: flex; }
+    .bctrl {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .bctrl.del { color: #dc2626; border-color: #fecaca; }
+
+    [contenteditable="true"]:focus {
+      outline: 1px solid var(--accent);
+      background: rgba(204, 251, 241, 0.18);
+      border-radius: 3px;
+    }
+
+    /* ---------- Block Styles ---------- */
+    .b-banner {
       width: 100%;
       height: 18mm;
-      border-radius: 5px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
       overflow: hidden;
-      background-color: var(--tint-bg);
-      border: 0.6pt solid var(--rule-line);
+      background: #e0f2fe;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 7pt;
-      font-weight: 700;
-      color: var(--accent-ink);
+      color: #0369a1;
+      font-size: 9pt;
+      font-weight: 600;
     }
-
-    .el-banner img {
+    .b-banner img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center;
       display: block;
     }
 
-    /* 2. Section Title Pill */
-    .el-section {
-      display: flex;
-      align-items: center;
-      gap: 1.5mm;
-      background-color: var(--header-bg);
-      color: var(--primary-ink);
-      font-size: 7.2pt;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      padding: 1.1mm 2.2mm;
-      border-radius: 4px;
-      border-left: 2.5pt solid var(--accent-ink);
-    }
-
-    .el-section .doodle-mini {
-      width: 3.4mm;
-      height: 3.4mm;
-      color: var(--accent-ink);
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .el-section .doodle-mini svg {
-      width: 100%;
-      height: 100%;
-    }
-
-    /* 3. Single Prompt Box */
-    .el-prompt {
-      border: 0.6pt solid var(--rule-line);
-      background-color: var(--tint-bg);
-      border-radius: 4px;
-      padding: 1mm 2mm 1.3mm 2mm;
-    }
-
-    .el-prompt-label {
-      font-size: 6.4pt;
+    .b-title {
+      font-size: 11pt;
       font-weight: 700;
-      color: var(--accent-ink);
-      margin-bottom: 0.6mm;
+      color: var(--accent);
+      border-left: 3px solid var(--accent-2);
+      padding-left: 2.5mm;
+      line-height: 1.3;
     }
 
-    .el-line {
-      border-bottom: 0.55pt dashed var(--rule-line);
-      height: 5.2mm;
-      width: 100%;
-    }
-
-    /* 4. Multi-Line Question Box */
-    .el-multiline {
-      border: 0.6pt solid var(--rule-line);
-      background-color: #ffffff;
-      border-radius: 4px;
-      padding: 1.1mm 2mm 1.4mm 2mm;
-    }
-
-    /* 5. Mini Doodle / Dot-Grid Box */
-    .el-doodle {
-      border: 0.85pt solid var(--primary-ink);
-      border-radius: 5px;
-      background-color: #ffffff;
-      background-image: radial-gradient(circle, var(--rule-line) 0.55pt, transparent 0.65pt);
-      background-size: 5mm 5mm;
-      background-position: 2.5mm 2.5mm;
-      min-height: 34mm;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .el-box-head {
-      background-color: var(--header-bg);
-      color: var(--primary-ink);
-      font-size: 6pt;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      text-align: center;
-      padding: 0.9mm;
-      border-bottom: 0.6pt solid var(--rule-line);
-    }
-
-    /* 6. Favorites Grid (2 cols) */
-    .el-favs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.2mm 2.2mm;
-      border: 0.6pt solid var(--rule-line);
-      border-radius: 4px;
-      padding: 1.4mm 2mm;
-      background: #ffffff;
-    }
-
-    .el-fav-row {
+    .b-single {
       display: flex;
       align-items: flex-end;
-      gap: 1.2mm;
-      border-bottom: 0.55pt solid var(--rule-line);
-      height: 6.2mm;
-      font-size: 6.4pt;
+      gap: 2mm;
+      font-size: 9.5pt;
+      padding: 1.5mm 0;
+    }
+    .b-single .lbl { font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .b-single .line { flex: 1; border-bottom: 1px dotted #64748b; height: 5mm; }
+
+    .b-multi {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2mm 3mm;
+    }
+    .b-multi .lbl {
+      font-size: 9pt;
       font-weight: 700;
-      color: var(--primary-ink);
+      color: var(--accent);
+      margin-bottom: 1.5mm;
+    }
+    .b-multi .mline {
+      border-bottom: 1px dotted #94a3b8;
+      height: 6.5mm;
     }
 
-    /* 7. This or That Checkboxes */
-    .el-tot {
+    .b-favs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1.4mm 2.2mm;
-      background-color: var(--tint-bg);
-      border: 0.6pt solid var(--rule-line);
-      border-radius: 5px;
-      padding: 1.8mm 2mm;
+      gap: 2mm;
     }
+    .b-fav-cell {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1.5mm 2.5mm;
+      font-size: 8.5pt;
+    }
+    .b-fav-cell .flbl { font-weight: 700; color: var(--accent); font-size: 7.5pt; text-transform: uppercase; }
+    .b-fav-cell .fval { height: 5mm; border-bottom: 1px dotted #cbd5e1; }
 
-    .el-tot-item {
+    .b-tot {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 6.4pt;
-      font-weight: 700;
-      color: var(--primary-ink);
-    }
-
-    .el-cb {
-      width: 3mm;
-      height: 3mm;
-      border: 0.7pt solid var(--primary-ink);
-      border-radius: 1.5px;
-      background: #ffffff;
-      display: inline-block;
-      margin: 0 1mm;
-    }
-
-    /* 8. Autograph & Date Box */
-    .el-sig {
-      border: 0.8pt solid var(--primary-ink);
+      border: 1px solid var(--border);
       border-radius: 5px;
-      background: #ffffff;
-      padding: 1.4mm 2mm;
+      padding: 2mm 3mm;
+      font-size: 9pt;
+    }
+    .tot-opt { display: flex; align-items: center; gap: 1.5mm; font-weight: 600; }
+    .tot-box { width: 3.5mm; height: 3.5mm; border: 1px solid var(--ink); border-radius: 2px; display: inline-block; }
+
+    .b-autograph {
       display: grid;
-      grid-template-columns: 1fr 20mm;
-      gap: 2mm;
-      align-items: end;
-      min-height: 15mm;
-      height: 100%;
+      grid-template-columns: 2fr 1fr;
+      gap: 4mm;
+      padding-top: 2mm;
     }
+    .b-autograph .sig-line { border-bottom: 1px solid var(--ink); height: 7mm; }
+    .b-autograph .sig-lbl { font-size: 7.5pt; color: var(--muted); text-align: center; margin-top: 1mm; }
 
-    .el-sig-label {
-      font-size: 5.8pt;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--accent-ink);
-      border-top: 0.6pt solid var(--rule-line);
-      padding-top: 0.6mm;
-      text-align: center;
-    }
-
-    /* Empty Canvas Drop Hint */
-    .empty-hint {
-      border: 1.5px dashed var(--rule-line);
+    .b-doodle {
+      border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 14mm 6mm;
+      padding: 2mm;
+      min-height: 28mm;
+      background-image: radial-gradient(#cbd5e1 0.6px, transparent 0.6px);
+      background-size: 4mm 4mm;
+    }
+    .b-doodle .lbl {
+      font-size: 8pt;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(255,255,255,0.85);
+      display: inline-block;
+      padding: 0 2mm;
+      border-radius: 3px;
+    }
+
+    /* New: Weekly Habit Tracker */
+    .b-tracker {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2mm 2.5mm;
+    }
+    .b-tracker .t-head {
+      font-size: 9pt;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 1.5mm;
+    }
+    .b-tracker table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8pt;
+    }
+    .b-tracker th {
+      font-weight: 700;
+      color: var(--muted);
+      padding: 1mm 0;
       text-align: center;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .b-tracker th:first-child { text-align: left; }
+    .b-tracker td {
+      padding: 1.5mm 0;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: center;
+    }
+    .b-tracker td:first-child { text-align: left; padding-right: 2mm; font-weight: 500; }
+    .dot-circle {
+      display: inline-block;
+      width: 4mm;
+      height: 4mm;
+      border: 1px solid #64748b;
+      border-radius: 50%;
+    }
+
+    /* New: Custom / Money Table */
+    .b-table {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .b-table .t-title {
       font-size: 8.5pt;
       font-weight: 700;
-      color: var(--accent-ink);
+      color: var(--accent);
+      padding: 1.5mm 2.5mm;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .b-table table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8pt;
+    }
+    .b-table th {
+      text-align: left;
+      padding: 1.5mm 2mm;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #e2e8f0;
+      font-weight: 700;
+      color: #334155;
+    }
+    .b-table th:last-child, .b-table td:last-child { border-right: none; }
+    .b-table td {
+      height: 6mm;
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      padding: 1mm 2mm;
+    }
+    .b-table tr:last-child td { border-bottom: none; }
+
+    /* New: Numbered / Gratitude List */
+    .b-list {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2mm 3mm;
+    }
+    .b-list .lbl {
+      font-size: 9pt;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 1.5mm;
+    }
+    .b-list-row {
+      display: flex;
+      align-items: center;
+      gap: 2mm;
+      margin-bottom: 1.5mm;
+    }
+    .b-list-num {
+      width: 4.5mm;
+      height: 4.5mm;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 7.5pt;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .b-list-line {
+      flex: 1;
+      border-bottom: 1px dotted #94a3b8;
+      height: 4.5mm;
     }
 
-    /* Print Overrides */
+    /* ---------- Right Guide Panel ---------- */
+    .guide-panel {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+    }
+    .guide-panel.hidden { display: none; }
+    .guide-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .guide-sub { font-size: 11px; color: #94a3b8; margin-bottom: 10px; }
+    .tray-box {
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      background: #1e293b;
+    }
+    .tray-arrow { font-size: 9px; font-weight: 700; color: #f87171; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .tray-sheet {
+      width: 78px;
+      height: 110px;
+      margin: 0 auto;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 4px;
+      position: relative;
+      border-left: 3px solid #22c55e;
+      border-right: 3px solid #22c55e;
+    }
+
+    /* ---------- Print ---------- */
+    @page { size: A5 portrait; margin: 0; }
     @media print {
-      .elements-panel,
-      .meter-card,
-      .row-toolbar,
-      .empty-hint {
-        display: none !important;
+      body { background: #fff; }
+      .toolbar, .sidebar, .guide-panel, .block-controls, .rh-remove { display: none !important; }
+      .workspace { display: block; margin: 0; padding: 0; }
+      .canvas-wrap { padding: 0; display: block; }
+      .a5-page {
+        box-shadow: none;
+        margin: 0;
+        width: 148mm;
+        height: 210mm;
       }
-
-      .builder-layout {
-        margin: 0 !important;
-        padding: 0 !important;
-        display: block !important;
-      }
-
-      .center-stage {
-        display: block !important;
-      }
-
-      .b-row {
-        border: none !important;
-      }
+      .block:hover { outline: none; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Mobile-First Vibe & Print Topbar -->
-  <header class="studio-topbar">
-    <div class="topbar-header">
-      <a href="index.html" class="home-link">← Templates</a>
-      <span class="template-badge">Custom A5 Page Builder</span>
-      <div class="topbar-actions">
-        <button type="button" id="tray-toggle-btn" class="tray-toggle-btn">Tray Guide ▾</button>
-        <button type="button" id="print-btn" class="print-btn">Print A5</button>
+  <!-- Top Toolbar -->
+  <div class="toolbar">
+    <div class="toolbar-top">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <a href="index.html" class="btn" style="text-decoration:none;">← Templates</a>
+        <div class="toolbar-title">Custom A5 Page Builder</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <label class="toggle-pill" title="Show or hide the top running header">
+          <input type="checkbox" id="toggleHeader" checked />
+          Show Header
+        </label>
+        <button class="btn btn-soft" id="toggleGuideBtn">Hide Guide ▲</button>
+        <button class="btn btn-primary" onclick="window.print()">Print A5</button>
       </div>
     </div>
 
-    <div class="vibe-controls">
-      <div class="vibe-field">
-        <label for="side-select">Spread Page</label>
-        <select id="side-select">
-          <option value="left">Left Page (8mm L / 13.5mm R)</option>
+    <div class="toolbar-controls">
+      <label class="field">
+        Spread Page
+        <select id="spreadSelect">
           <option value="right">Right Page (13.5mm L / 8mm R)</option>
+          <option value="left">Left Page (8mm L / 13.5mm R)</option>
+          <option value="even">Even (10mm Both)</option>
         </select>
-      </div>
-      <div class="vibe-field">
-        <label for="font-select">Font Vibe</label>
-        <select id="font-select"></select>
-      </div>
-      <div class="vibe-field">
-        <label for="palette-select">Color Palette</label>
-        <select id="palette-select"></select>
-      </div>
-      <div class="vibe-field">
-        <label for="doodle-select">Corner Doodles</label>
-        <select id="doodle-select"></select>
-      </div>
+      </label>
+
+      <label class="field">
+        Font Vibe
+        <select id="fontSelect">
+          <option value="'Quicksand', sans-serif">Kawaii Cloud (Cute &amp; Rounded)</option>
+          <option value="'Fredoka', sans-serif">Playful Bubble</option>
+          <option value="'Patrick Hand', cursive">Handwritten Neat</option>
+          <option value="'Inter', sans-serif">Clean Modern</option>
+        </select>
+      </label>
+
+      <label class="field">
+        Color Palette
+        <select id="paletteSelect">
+          <option value="festive">Christmas Festive</option>
+          <option value="sky">Cinnamoroll Sky</option>
+          <option value="sage">Sage &amp; Cream</option>
+          <option value="mono">Minimal Ink</option>
+        </select>
+      </label>
+
+      <label class="field">
+        Paper Theme
+        <select id="themeSelect">
+          <option value="plain">None (Plain Paper)</option>
+          <option value="dots">Dot Grid</option>
+          <option value="grid">Square Grid</option>
+        </select>
+      </label>
     </div>
-  </header>
+  </div>
 
-  <!-- 3-Column Builder Workspace -->
-  <main class="builder-layout">
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <h2>1. Choose Elements</h2>
+      <p class="sub">Drag onto the A5 page (or tap to add).</p>
 
-    <!-- 1. Left Sidebar: Elements Palette -->
-    <aside class="elements-panel">
-      <h2 class="panel-title">1. Choose Elements</h2>
-      <p class="panel-sub">Drag onto the A5 page (or tap to add).</p>
+      <div class="cat-label">Headers &amp; Banners</div>
+      <div class="palette-item" draggable="true" data-type="banner"><span>Header Banner (18mm)</span><span class="grip">⋮⋮</span></div>
+      <div class="palette-item" draggable="true" data-type="title"><span>T Section Title</span><span class="grip">⋮⋮</span></div>
 
-      <div class="el-cat">Headers &amp; Banners</div>
-      <div class="el-list">
-        <div class="el-item" draggable="true" data-type="banner">
-          <span class="el-item-left">🐶 Header Banner (18mm)</span>
-          <span class="el-grip">⋮⋮</span>
-        </div>
-        <div class="el-item" draggable="true" data-type="section">
-          <span class="el-item-left">T Section Title</span>
-          <span class="el-grip">⋮⋮</span>
-        </div>
+      <div class="cat-label">Profile &amp; Prompts</div>
+      <div class="palette-item" draggable="true" data-type="single"><span>Single Prompt Box</span><span class="grip">⋮⋮</span></div>
+      <div class="palette-item" draggable="true" data-type="multi"><span>Multi-Line Question</span><span class="grip">⋮⋮</span></div>
+      <div class="palette-item" draggable="true" data-type="list"><span>Numbered / Gratitude List</span><span class="grip">⋮⋮</span></div>
+
+      <div class="cat-label">Fun &amp; Interactive</div>
+      <div class="palette-item" draggable="true" data-type="favorites"><span>Favorites Grid</span><span class="grip">⋮⋮</span></div>
+      <div class="palette-item" draggable="true" data-type="tracker"><span>Weekly Habit Tracker</span><span class="grip">⋮⋮</span></div>
+      <div class="palette-item" draggable="true" data-type="table"><span>Custom / Money Table</span><span class="grip">⋮⋮</span></div>
+      <div class="palette-item" draggable="true" data-type="thisorthat"><span>This or That</span><span class="grip">⋮⋮</span></div>
+      <div class="palette-item" draggable="true" data-type="autograph"><span>Autograph &amp; Date</span><span class="grip">⋮⋮</span></div>
+
+      <div class="cat-label">Doodle &amp; Notes</div>
+      <div class="palette-item" draggable="true" data-type="doodle"><span>Dot-Grid / Doodle Box</span><span class="grip">⋮⋮</span></div>
+
+      <div class="sidebar-actions">
+        <button class="btn" id="uploadBannerBtn">Upload Banner</button>
+        <button class="btn" id="saveBtn">Save</button>
+        <button class="btn" id="openBtn">Open</button>
+        <button class="btn btn-danger" id="clearPageBtn">Clear Page</button>
       </div>
 
-      <div class="el-cat">Profile &amp; Prompts</div>
-      <div class="el-list">
-        <div class="el-item" draggable="true" data-type="prompt">
-          <span class="el-item-left">▭ Single Prompt Box</span>
-          <span class="el-grip">⋮⋮</span>
-        </div>
-        <div class="el-item" draggable="true" data-type="multiline">
-          <span class="el-item-left">☰ Multi-Line Question</span>
-          <span class="el-grip">⋮⋮</span>
-        </div>
-      </div>
-
-      <div class="el-cat">Fun &amp; Interactive</div>
-      <div class="el-list">
-        <div class="el-item" draggable="true" data-type="favs">
-          <span class="el-item-left">▦ Favorites Grid</span>
-          <span class="el-grip">⋮⋮</span>
-        </div>
-        <div class="el-item" draggable="true" data-type="tot">
-          <span class="el-item-left">☑ This or That</span>
-          <span class="el-grip">⋮⋮</span>
-        </div>
-        <div class="el-item" draggable="true" data-type="sig">
-          <span class="el-item-left">✎ Autograph &amp; Date</span>
-          <span class="el-grip">⋮⋮</span>
-        </div>
-      </div>
-
-      <div class="el-cat">Doodle &amp; Notes</div>
-      <div class="el-list">
-        <div class="el-item" draggable="true" data-type="doodle">
-          <span class="el-item-left">⬚ Dot-Grid / Doodle Box</span>
-          <span class="el-grip">⋮⋮</span>
-        </div>
-      </div>
-
-      <div class="panel-actions">
-        <button type="button" class="mini-btn" id="upload-banner-btn">Upload Banner</button>
-        <input type="file" id="banner-file-input" accept="image/*" style="display:none">
-        <button type="button" class="mini-btn" id="export-btn">Export JSON</button>
-        <button type="button" class="mini-btn" id="import-btn">Import JSON</button>
-        <input type="file" id="import-file-input" accept=".json" style="display:none">
-        <button type="button" class="mini-btn danger" id="clear-btn">Clear Page</button>
-      </div>
+      <input type="file" id="bannerFileInput" accept="image/*" hidden />
+      <input type="file" id="openFileInput" accept=".json,application/json" hidden />
     </aside>
 
-    <!-- 2. Center Stage: Scaled A5 Sheet + Height Meter -->
-    <section class="center-stage">
-      <div class="preview-viewport" id="preview-viewport">
-        <div class="preview-container" id="preview-container">
-          <div class="sheet layout-left" id="sheet">
-            <div class="sheet-header">
-              <div class="sheet-title-group">
-                <div class="doodle-corner" data-doodle-slot="corner"></div>
-                <div class="sheet-title" contenteditable="true" id="page-title">Dreams &amp; Memories</div>
-              </div>
-              <div class="sheet-subtitle" contenteditable="true" id="page-subtitle">Autograph Page</div>
-            </div>
-
-            <div class="builder-canvas" id="builder-canvas"></div>
-          </div>
+    <!-- Center A5 Canvas -->
+    <main class="canvas-wrap">
+      <div class="a5-page" id="a5Page">
+        <div class="running-header" id="runningHeader">
+          <span class="rh-left" id="rhLeft" contenteditable="true">Autograph Page</span>
+          <span class="rh-right" id="rhRight" contenteditable="true">✦ Dreams &amp; Memories</span>
+          <button class="rh-remove" id="rhRemoveBtn" title="Hide header">×</button>
         </div>
+
+        <div class="blocks-list" id="blocksList"></div>
       </div>
+    </main>
 
-      <div class="meter-card">
-        <div class="meter-top">
-          <span>A5 Page Height Limit</span>
-          <span id="meter-text">0% — Safe</span>
-        </div>
-        <div class="meter-track">
-          <div class="meter-fill" id="meter-fill"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Right Sidebar: Brother DCP-T730DW Tray Loading Guide -->
-    <aside class="guide-card mobile-collapsed" id="guide-card">
-      <div class="guide-header">Tray Loading Guide</div>
-      <div class="guide-printer-model">Brother DCP-T730DW (Standard Tray)</div>
-
+    <!-- Right Tray Guide -->
+    <aside class="guide-panel" id="guidePanel">
+      <div class="guide-title">Tray Loading Guide</div>
+      <div class="guide-sub">Brother DCP-T730DW (Standard Tray)</div>
       <div class="tray-box">
-        <div class="feed-direction">▲ TOP FEEDS IN FIRST ▲</div>
-        <div class="tray-clip-left"></div>
-        <div class="tray-clip-right"></div>
-
-        <div class="paper-tray-graphic">
-          <div class="punch-hole-column holes-left" id="visual-holes">
-            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
-            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
-            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
-            <div class="hole-dot"></div><div class="hole-dot"></div><div class="hole-dot"></div>
-          </div>
-          <div class="paper-face-text">
-            PRINT SIDE<br>
-            <strong>FACE DOWN</strong>
-          </div>
-        </div>
+        <div class="tray-arrow">▲ TOP FEEDS IN FIRST ▲</div>
+        <div class="tray-sheet">PRINT SIDE<br>FACE DOWN</div>
       </div>
-
-      <div class="instruction-steps" id="tray-instructions"></div>
     </aside>
+  </div>
 
-  </main>
-
-  <script src="vibes.js"></script>
-  <script src="shared.js?v=2"></script>
   <script>
-    const BUILDER_KEY = "journal_studio_builder_v1";
-    const canvas = document.getElementById("builder-canvas");
-    const sideSelect = document.getElementById("side-select");
-    const pageTitle = document.getElementById("page-title");
-    const pageSubtitle = document.getElementById("page-subtitle");
-    const meterFill = document.getElementById("meter-fill");
-    const meterText = document.getElementById("meter-text");
+    const blocksList = document.getElementById('blocksList');
+    const a5Page = document.getElementById('a5Page');
+    const runningHeader = document.getElementById('runningHeader');
+    const toggleHeader = document.getElementById('toggleHeader');
+    const rhRemoveBtn = document.getElementById('rhRemoveBtn');
+    const rhLeft = document.getElementById('rhLeft');
+    const rhRight = document.getElementById('rhRight');
 
-    let activeDoodleSvg = "";
-    let customBannerDataUrl = localStorage.getItem("journal_studio_banner_img") || "";
+    let customBannerSrc = '';
+    let dragSourceBlock = null;
+    let dragPaletteType = null;
 
-    // Starter rows so the builder opens with a friendly, ready-to-tweak layout
-    const defaultRows = [
-      { id: "r1", layout: "1",   blocks: [{ type: "section", label: "Big Dreams & Fun Prompts" }] },
-      { id: "r2", layout: "1",   blocks: [{ type: "prompt", label: "When I grow up, I want to be..." }] },
-      { id: "r3", layout: "1",   blocks: [{ type: "prompt", label: "Dream place I want to visit:" }] },
-      { id: "r4", layout: "1",   blocks: [{ type: "prompt", label: "If I could have any pet (real or magical):" }] },
-      { id: "r5", layout: "1",   blocks: [{ type: "section", label: "Friendship & Memories" }] },
-      { id: "r6", layout: "1-2", blocks: [{ type: "doodle", label: "Mini Self-Portrait" }, { type: "multiline", label: "Message / Dedication for You" }] },
-      { id: "r7", layout: "1",   blocks: [{ type: "sig", label: "Autograph / Signature" }] }
-    ];
-
-    let rows = loadRows();
-
-    function loadRows() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(BUILDER_KEY));
-        if (saved && Array.isArray(saved.rows)) {
-          if (saved.title) pageTitle.textContent = saved.title;
-          if (saved.subtitle) pageSubtitle.textContent = saved.subtitle;
-          return saved.rows;
-        }
-      } catch {}
-      return JSON.parse(JSON.stringify(defaultRows));
-    }
-
-    function saveState() {
-      localStorage.setItem(BUILDER_KEY, JSON.stringify({
-        title: pageTitle.textContent,
-        subtitle: pageSubtitle.textContent,
-        rows
-      }));
-    }
-
-    function createBlockDefault(type) {
-      const defaults = {
-        banner:    { type: "banner", label: "Upload a Banner Image" },
-        section:   { type: "section", label: "New Section Title" },
-        prompt:    { type: "prompt", label: "Write your question here:" },
-        multiline: { type: "multiline", label: "Message or notes:" },
-        favs:      { type: "favs", label: "Favorites" },
-        tot:       { type: "tot", label: "This or That" },
-        doodle:    { type: "doodle", label: "Mini Doodle Box" },
-        sig:       { type: "sig", label: "Autograph / Signature" }
-      };
-      return defaults[type] || defaults.prompt;
-    }
-
-    function blockInnerHtml(block, rIdx, bIdx) {
-      const attr = `contenteditable="true" data-r="${rIdx}" data-b="${bIdx}"`;
-      switch (block.type) {
-        case "banner":
-          return customBannerDataUrl
-            ? `<div class="el-banner"><img src="${customBannerDataUrl}" alt="Header Banner"></div>`
-            : `<div class="el-banner">Click "Upload Banner" in the sidebar to add art</div>`;
-        case "section":
-          return `<div class="el-section"><span class="doodle-mini">${activeDoodleSvg}</span><span ${attr}>${block.label}</span></div>`;
-        case "prompt":
-          return `<div class="el-prompt"><div class="el-prompt-label" ${attr}>${block.label}</div><div class="el-line"></div></div>`;
-        case "multiline":
-          return `<div class="el-multiline"><div class="el-prompt-label" ${attr}>${block.label}</div><div class="el-line"></div><div class="el-line"></div><div class="el-line"></div></div>`;
-        case "favs":
-          return `<div class="el-favs">
-            <div class="el-fav-row">Color:</div><div class="el-fav-row">Food:</div>
-            <div class="el-fav-row">Book:</div><div class="el-fav-row">Animal:</div>
-            <div class="el-fav-row">Game:</div><div class="el-fav-row">Song:</div>
-          </div>`;
-        case "tot":
-          return `<div class="el-tot">
-            <div class="el-tot-item"><span><span class="el-cb"></span>Early Bird</span><span>Night Owl<span class="el-cb"></span></span></div>
-            <div class="el-tot-item"><span><span class="el-cb"></span>Sweet</span><span>Salty<span class="el-cb"></span></span></div>
-            <div class="el-tot-item"><span><span class="el-cb"></span>Drawing</span><span>Building<span class="el-cb"></span></span></div>
-            <div class="el-tot-item"><span><span class="el-cb"></span>Dogs</span><span>Cats<span class="el-cb"></span></span></div>
-          </div>`;
-        case "doodle":
-          return `<div class="el-doodle"><div class="el-box-head" ${attr}>${block.label}</div></div>`;
-        case "sig":
-          return `<div class="el-sig"><div><div class="el-sig-label" ${attr}>${block.label}</div></div><div><div class="el-sig-label">Date</div></div></div>`;
-        default:
-          return "";
-      }
-    }
-
-    // Visual SVG Icons for Row Layout Proportions (No confusing fractions!)
-    const layoutIcons = {
-      "1":   `<svg width="20" height="13" viewBox="0 0 24 16" fill="currentColor"><rect x="1" y="2" width="22" height="12" rx="2"/></svg>`,
-      "1-1": `<svg width="20" height="13" viewBox="0 0 24 16" fill="currentColor"><rect x="1" y="2" width="10" height="12" rx="2"/><rect x="13" y="2" width="10" height="12" rx="2"/></svg>`,
-      "1-2": `<svg width="20" height="13" viewBox="0 0 24 16" fill="currentColor"><rect x="1" y="2" width="6.5" height="12" rx="2"/><rect x="9.5" y="2" width="13.5" height="12" rx="2"/></svg>`,
-      "2-1": `<svg width="20" height="13" viewBox="0 0 24 16" fill="currentColor"><rect x="1" y="2" width="13.5" height="12" rx="2"/><rect x="16.5" y="2" width="6.5" height="12" rx="2"/></svg>`
+    const palettes = {
+      festive: { accent: '#0f766e', soft: '#ccfbf1', accent2: '#be123c' },
+      sky:     { accent: '#0284c7', soft: '#e0f2fe', accent2: '#f472b6' },
+      sage:    { accent: '#4d7c0f', soft: '#ecfccb', accent2: '#a16207' },
+      mono:    { accent: '#1e293b', soft: '#e2e8f0', accent2: '#475569' }
     };
 
-    function renderCanvas() {
-      canvas.innerHTML = "";
-      if (rows.length === 0) {
-        canvas.innerHTML = `<div class="empty-hint">Drag or tap elements from the left panel to build your A5 page!</div>`;
-        updateHeightMeter();
-        return;
-      }
-
-      rows.forEach((row, rIdx) => {
-        const rowEl = document.createElement("div");
-        rowEl.className = "b-row";
-        rowEl.dataset.layout = row.layout;
-
-        // Floating Toolbar with Visual Proportion Icons
-        const tb = document.createElement("div");
-        tb.className = "row-toolbar";
-        ["1", "1-1", "1-2", "2-1"].forEach((code) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = `rt-btn ${row.layout === code ? "active" : ""}`;
-          btn.innerHTML = layoutIcons[code];
-          btn.title = code === "1" ? "Full Width" : code === "1-1" ? "Even Split" : code === "1-2" ? "Small + Big" : "Big + Small";
-          btn.onclick = () => {
-            row.layout = code;
-            if (code === "1") {
-              row.blocks = [row.blocks[0]];
-            } else if (row.blocks.length < 2) {
-              row.blocks.push(createBlockDefault("prompt"));
-            }
-            saveState();
-            renderCanvas();
-          };
-          tb.appendChild(btn);
-        });
-
-        const sep = document.createElement("span");
-        sep.className = "rt-sep";
-        tb.appendChild(sep);
-
-        const upBtn = document.createElement("button");
-        upBtn.type = "button";
-        upBtn.className = "rt-btn";
-        upBtn.textContent = "▲";
-        upBtn.title = "Move Up";
-        upBtn.onclick = () => {
-          if (rIdx > 0) {
-            [rows[rIdx - 1], rows[rIdx]] = [rows[rIdx], rows[rIdx - 1]];
-            saveState();
-            renderCanvas();
-          }
-        };
-        tb.appendChild(upBtn);
-
-        const dnBtn = document.createElement("button");
-        dnBtn.type = "button";
-        dnBtn.className = "rt-btn";
-        dnBtn.textContent = "▼";
-        dnBtn.title = "Move Down";
-        dnBtn.onclick = () => {
-          if (rIdx < rows.length - 1) {
-            [rows[rIdx + 1], rows[rIdx]] = [rows[rIdx], rows[rIdx + 1]];
-            saveState();
-            renderCanvas();
-          }
-        };
-        tb.appendChild(dnBtn);
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "rt-btn del";
-        delBtn.textContent = "×";
-        delBtn.title = "Delete Row";
-        delBtn.onclick = () => {
-          rows.splice(rIdx, 1);
-          saveState();
-          renderCanvas();
-        };
-        tb.appendChild(delBtn);
-
-        rowEl.appendChild(tb);
-
-        // Render blocks inside the row
-        row.blocks.forEach((block, bIdx) => {
-          const bEl = document.createElement("div");
-          bEl.className = "b-block";
-          bEl.innerHTML = blockInnerHtml(block, rIdx, bIdx);
-          rowEl.appendChild(bEl);
-        });
-
-        canvas.appendChild(rowEl);
-      });
-
-      // Live save editable labels
-      canvas.querySelectorAll("[contenteditable='true']").forEach((el) => {
-        el.addEventListener("input", () => {
-          const r = parseInt(el.dataset.r, 10);
-          const b = parseInt(el.dataset.b, 10);
-          if (rows[r] && rows[r].blocks[b]) {
-            rows[r].blocks[b].label = el.textContent;
-            saveState();
-          }
-        });
-      });
-
-      updateHeightMeter();
+    /* ---------- Controls ---------- */
+    function setHeaderVisible(show) {
+      runningHeader.classList.toggle('hidden', !show);
+      toggleHeader.checked = show;
     }
+    toggleHeader.addEventListener('change', (e) => setHeaderVisible(e.target.checked));
+    rhRemoveBtn.addEventListener('click', () => setHeaderVisible(false));
 
-    function updateHeightMeter() {
-      const sheet = document.getElementById("sheet");
-      const maxH = sheet.clientHeight - 60; // Safe area inside header & padding
-      const usedH = canvas.scrollHeight;
-      const pct = Math.round((usedH / maxH) * 100);
-      meterFill.style.width = `${Math.min(pct, 100)}%`;
-      meterFill.classList.remove("warn", "over");
-      if (pct > 100) {
-        meterFill.classList.add("over");
-        meterText.textContent = `${pct}% — Too tall! Remove a row`;
-      } else if (pct >= 88) {
-        meterFill.classList.add("warn");
-        meterText.textContent = `${pct}% — Almost full`;
+    document.getElementById('toggleGuideBtn').addEventListener('click', function () {
+      const hidden = document.getElementById('guidePanel').classList.toggle('hidden');
+      this.textContent = hidden ? 'Show Guide ▼' : 'Hide Guide ▲';
+    });
+
+    document.getElementById('spreadSelect').addEventListener('change', (e) => {
+      if (e.target.value === 'right') {
+        a5Page.style.setProperty('--pad-left', '13.5mm');
+        a5Page.style.setProperty('--pad-right', '8mm');
+      } else if (e.target.value === 'left') {
+        a5Page.style.setProperty('--pad-left', '8mm');
+        a5Page.style.setProperty('--pad-right', '13.5mm');
       } else {
-        meterText.textContent = `${pct}% — Safe A5 Height`;
+        a5Page.style.setProperty('--pad-left', '10mm');
+        a5Page.style.setProperty('--pad-right', '10mm');
+      }
+    });
+
+    document.getElementById('fontSelect').addEventListener('change', (e) => {
+      a5Page.style.setProperty('--page-font', e.target.value);
+    });
+
+    document.getElementById('paletteSelect').addEventListener('change', (e) => {
+      const p = palettes[e.target.value] || palettes.festive;
+      document.documentElement.style.setProperty('--accent', p.accent);
+      document.documentElement.style.setProperty('--accent-soft', p.soft);
+      document.documentElement.style.setProperty('--accent-2', p.accent2);
+    });
+
+    document.getElementById('themeSelect').addEventListener('change', (e) => {
+      a5Page.classList.remove('theme-dots', 'theme-grid');
+      if (e.target.value === 'dots') a5Page.classList.add('theme-dots');
+      if (e.target.value === 'grid') a5Page.classList.add('theme-grid');
+    });
+
+    /* ---------- Block Templates ---------- */
+    function renderInner(type, data = {}) {
+      switch (type) {
+        case 'banner': {
+          const src = data.src || customBannerSrc;
+          if (src) {
+            return `<div class="b-banner"><img src="${src}" alt="Banner" /></div>`;
+          }
+          return `<div class="b-banner">Banner Slot (18mm) — Click "Upload Banner" to add an image</div>`;
+        }
+        case 'title':
+          return `<div class="b-title" contenteditable="true">${data.text || 'Section Title'}</div>`;
+        case 'single':
+          return `<div class="b-single"><span class="lbl" contenteditable="true">${data.label || 'Name:'}</span><span class="line"></span></div>`;
+        case 'multi':
+          return `<div class="b-multi">
+            <div class="lbl" contenteditable="true">${data.label || 'What is your favorite memory?'}</div>
+            <div class="mline"></div><div class="mline"></div><div class="mline"></div>
+          </div>`;
+        case 'list':
+          return `<div class="b-list">
+            <div class="lbl" contenteditable="true">${data.label || 'Gratitude / Top 5 List'}</div>
+            ${[1,2,3,4,5].map(n => `<div class="b-list-row"><span class="b-list-num">${n}</span><span class="b-list-line"></span></div>`).join('')}
+          </div>`;
+        case 'favorites':
+          return `<div class="b-favs">
+            ${['Food','Color','Song','Hobby'].map(f => `<div class="b-fav-cell"><div class="flbl" contenteditable="true">${f}</div><div class="fval"></div></div>`).join('')}
+          </div>`;
+        case 'tracker':
+          return `<div class="b-tracker">
+            <div class="t-head" contenteditable="true">${data.label || 'Weekly Habit Tracker'}</div>
+            <table>
+              <thead><tr><th>Habit</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th><th>S</th></tr></thead>
+              <tbody>
+                ${['Read','Water','Chores','Brush Teeth'].map(h =>
+                  `<tr><td contenteditable="true">${h}</td>${'<td><span class="dot-circle"></span></td>'.repeat(7)}</tr>`
+                ).join('')}
+              </tbody>
+            </table>
+          </div>`;
+        case 'table':
+          return `<div class="b-table">
+            <div class="t-title" contenteditable="true">${data.label || 'Expense / Custom Table'}</div>
+            <table>
+              <thead><tr>
+                <th contenteditable="true">Date</th>
+                <th contenteditable="true">Description</th>
+                <th contenteditable="true">Category</th>
+                <th contenteditable="true">Amount</th>
+              </tr></thead>
+              <tbody>
+                ${'<tr><td></td><td></td><td></td><td></td></tr>'.repeat(5)}
+              </tbody>
+            </table>
+          </div>`;
+        case 'thisorthat':
+          return `<div class="b-tot">
+            <span class="tot-opt" contenteditable="true"><span class="tot-box"></span> Option A</span>
+            <span style="color:#94a3b8;font-size:8pt;">or</span>
+            <span class="tot-opt" contenteditable="true"><span class="tot-box"></span> Option B</span>
+          </div>`;
+        case 'autograph':
+          return `<div class="b-autograph">
+            <div><div class="sig-line"></div><div class="sig-lbl" contenteditable="true">Signature / Name</div></div>
+            <div><div class="sig-line"></div><div class="sig-lbl" contenteditable="true">Date</div></div>
+          </div>`;
+        case 'doodle':
+        default:
+          return `<div class="b-doodle"><span class="lbl" contenteditable="true">${data.label || 'Notes / Doodle'}</span></div>`;
       }
     }
 
-    // Drag-and-Drop + Tap-to-Add from Sidebar
-    document.querySelectorAll(".el-item").forEach((item) => {
-      item.addEventListener("dragstart", (e) => {
-        e.dataTransfer.setData("text/plain", item.dataset.type);
+    function createBlock(type, data = {}) {
+      const el = document.createElement('div');
+      el.className = 'block';
+      el.draggable = true;
+      el.dataset.type = type;
+      if (data.src) el.dataset.src = data.src;
+
+      el.innerHTML = `
+        <div class="block-controls">
+          <button class="bctrl up" title="Move up">↑</button>
+          <button class="bctrl down" title="Move down">↓</button>
+          <button class="bctrl del" title="Delete">×</button>
+        </div>
+        ${renderInner(type, data)}
+      `;
+
+      el.querySelector('.up').addEventListener('click', () => {
+        if (el.previousElementSibling) blocksList.insertBefore(el, el.previousElementSibling);
       });
-      item.addEventListener("click", () => {
-        rows.push({ id: `r${Date.now()}`, layout: "1", blocks: [createBlockDefault(item.dataset.type)] });
-        saveState();
-        renderCanvas();
+      el.querySelector('.down').addEventListener('click', () => {
+        if (el.nextElementSibling) blocksList.insertBefore(el.nextElementSibling, el);
       });
+      el.querySelector('.del').addEventListener('click', () => {
+        el.remove();
+        syncEmptyHint();
+      });
+
+      el.addEventListener('dragstart', (e) => {
+        dragSourceBlock = el;
+        dragPaletteType = null;
+        el.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      el.addEventListener('dragend', () => {
+        el.classList.remove('dragging');
+        dragSourceBlock = null;
+      });
+      return el;
+    }
+
+    function addBlock(type, data = {}, insertBeforeEl = null) {
+      const hint = blocksList.querySelector('.empty-hint');
+      if (hint) hint.remove();
+      const block = createBlock(type, data);
+      if (insertBeforeEl) {
+        blocksList.insertBefore(block, insertBeforeEl);
+      } else if (type === 'banner' && !data.keepPosition) {
+        blocksList.prepend(block);
+      } else {
+        blocksList.appendChild(block);
+      }
+    }
+
+    function syncEmptyHint() {
+      if (!blocksList.querySelector('.block') && !blocksList.querySelector('.empty-hint')) {
+        const hint = document.createElement('div');
+        hint.className = 'empty-hint';
+        hint.textContent = 'Drag or click an element from the left to start building your A5 page.';
+        blocksList.appendChild(hint);
+      }
+    }
+
+    /* ---------- Drag & Drop ---------- */
+    document.querySelectorAll('.palette-item').forEach((item) => {
+      item.addEventListener('dragstart', (e) => {
+        dragPaletteType = item.dataset.type;
+        dragSourceBlock = null;
+        e.dataTransfer.effectAllowed = 'copy';
+      });
+      item.addEventListener('click', () => addBlock(item.dataset.type));
     });
 
-    canvas.addEventListener("dragover", (e) => {
+    function getDragAfterElement(container, y) {
+      const els = [...container.querySelectorAll('.block:not(.dragging)')];
+      return els.reduce((closest, child) => {
+        const box = child.getBoundingClientRect();
+        const offset = y - box.top - box.height / 2;
+        if (offset < 0 && offset > closest.offset) {
+          return { offset, element: child };
+        }
+        return closest;
+      }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    blocksList.addEventListener('dragover', (e) => {
       e.preventDefault();
-      canvas.classList.add("drag-over");
+      blocksList.classList.add('drag-over');
+      if (dragSourceBlock) {
+        const afterEl = getDragAfterElement(blocksList, e.clientY);
+        if (!afterEl) blocksList.appendChild(dragSourceBlock);
+        else blocksList.insertBefore(dragSourceBlock, afterEl);
+      }
     });
-    canvas.addEventListener("dragleave", () => canvas.classList.remove("drag-over"));
-    canvas.addEventListener("drop", (e) => {
+
+    blocksList.addEventListener('dragleave', () => {
+      blocksList.classList.remove('drag-over');
+    });
+
+    blocksList.addEventListener('drop', (e) => {
       e.preventDefault();
-      canvas.classList.remove("drag-over");
-      const type = e.dataTransfer.getData("text/plain");
-      if (!type) return;
-      rows.push({ id: `r${Date.now()}`, layout: "1", blocks: [createBlockDefault(type)] });
-      saveState();
-      renderCanvas();
+      blocksList.classList.remove('drag-over');
+      if (dragPaletteType) {
+        const afterEl = getDragAfterElement(blocksList, e.clientY);
+        addBlock(dragPaletteType, { keepPosition: true }, afterEl || null);
+        dragPaletteType = null;
+      }
     });
 
-    // Save header title edits
-    pageTitle.addEventListener("input", saveState);
-    pageSubtitle.addEventListener("input", saveState);
-
-    // Custom Banner Upload
-    document.getElementById("upload-banner-btn").onclick = () => {
-      document.getElementById("banner-file-input").click();
-    };
-    document.getElementById("banner-file-input").addEventListener("change", (e) => {
+    /* ---------- Banner Upload ---------- */
+    const bannerFileInput = document.getElementById('bannerFileInput');
+    document.getElementById('uploadBannerBtn').addEventListener('click', () => bannerFileInput.click());
+    bannerFileInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
-        customBannerDataUrl = ev.target.result;
-        localStorage.setItem("journal_studio_banner_img", customBannerDataUrl);
-        renderCanvas();
+      reader.onload = () => {
+        customBannerSrc = reader.result;
+        const existing = blocksList.querySelector('.block[data-type="banner"]');
+        if (existing) {
+          existing.dataset.src = customBannerSrc;
+          existing.querySelector('.b-banner').innerHTML = `<img src="${customBannerSrc}" alt="Banner" />`;
+        } else {
+          addBlock('banner', { src: customBannerSrc });
+        }
       };
       reader.readAsDataURL(file);
-      e.target.value = "";
+      bannerFileInput.value = '';
     });
 
-    // Export / Import JSON & Clear
-    document.getElementById("export-btn").onclick = () => {
-      const payload = { title: pageTitle.textContent, subtitle: pageSubtitle.textContent, rows };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "my-a5-layout.json";
+    /* ---------- Save / Open / Clear ---------- */
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      const blocks = [...blocksList.querySelectorAll('.block')].map((b) => ({
+        type: b.dataset.type,
+        src: b.dataset.src || '',
+        html: b.innerHTML
+      }));
+      const payload = {
+        showHeader: toggleHeader.checked,
+        rhLeft: rhLeft.textContent,
+        rhRight: rhRight.textContent,
+        spread: document.getElementById('spreadSelect').value,
+        font: document.getElementById('fontSelect').value,
+        palette: document.getElementById('paletteSelect').value,
+        theme: document.getElementById('themeSelect').value,
+        blocks
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'journal-page.json';
       a.click();
-      URL.revokeObjectURL(url);
-    };
+      URL.revokeObjectURL(a.href);
+    });
 
-    document.getElementById("import-btn").onclick = () => {
-      document.getElementById("import-file-input").click();
-    };
-    document.getElementById("import-file-input").addEventListener("change", (e) => {
+    const openFileInput = document.getElementById('openFileInput');
+    document.getElementById('openBtn').addEventListener('click', () => openFileInput.click());
+    openFileInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = () => {
         try {
-          const data = JSON.parse(ev.target.result);
-          if (Array.isArray(data.rows)) {
-            rows = data.rows;
-            if (data.title) pageTitle.textContent = data.title;
-            if (data.subtitle) pageSubtitle.textContent = data.subtitle;
-            saveState();
-            renderCanvas();
+          const data = JSON.parse(reader.result);
+          setHeaderVisible(data.showHeader !== false);
+          if (data.rhLeft) rhLeft.textContent = data.rhLeft;
+          if (data.rhRight) rhRight.textContent = data.rhRight;
+          if (data.spread) {
+            document.getElementById('spreadSelect').value = data.spread;
+            document.getElementById('spreadSelect').dispatchEvent(new Event('change'));
           }
+          if (data.font) {
+            document.getElementById('fontSelect').value = data.font;
+            document.getElementById('fontSelect').dispatchEvent(new Event('change'));
+          }
+          if (data.palette) {
+            document.getElementById('paletteSelect').value = data.palette;
+            document.getElementById('paletteSelect').dispatchEvent(new Event('change'));
+          }
+          if (data.theme) {
+            document.getElementById('themeSelect').value = data.theme;
+            document.getElementById('themeSelect').dispatchEvent(new Event('change'));
+          }
+          blocksList.innerHTML = '';
+          (data.blocks || []).forEach((b) => {
+            const el = createBlock(b.type, { src: b.src, keepPosition: true });
+            if (b.html) el.innerHTML = b.html;
+            el.querySelector('.up')?.addEventListener('click', () => {
+              if (el.previousElementSibling) blocksList.insertBefore(el, el.previousElementSibling);
+            });
+            el.querySelector('.down')?.addEventListener('click', () => {
+              if (el.nextElementSibling) blocksList.insertBefore(el.nextElementSibling, el);
+            });
+            el.querySelector('.del')?.addEventListener('click', () => {
+              el.remove();
+              syncEmptyHint();
+            });
+            blocksList.appendChild(el);
+          });
+          syncEmptyHint();
         } catch {
-          alert("Invalid layout JSON file.");
+          alert('Could not open file. Make sure it is a valid saved JSON page.');
         }
       };
       reader.readAsText(file);
-      e.target.value = "";
+      openFileInput.value = '';
     });
 
-    document.getElementById("clear-btn").onclick = () => {
-      if (confirm("Clear all rows on this page?")) {
-        rows = [];
-        saveState();
-        renderCanvas();
+    document.getElementById('clearPageBtn').addEventListener('click', () => {
+      if (confirm('Clear all blocks from this A5 page?')) {
+        blocksList.innerHTML = '';
+        syncEmptyHint();
       }
-    };
-
-    // Sync with Shared Vibe Engine
-    window.addEventListener("bujo:vibechange", (e) => {
-      activeDoodleSvg = e.detail.doodle ? (e.detail.doodle.dividerSvg || "") : "";
-      renderCanvas();
     });
 
-    window.JournalStudio.init({ defaultSide: "right" });
+    /* ---------- Initial Default Block ---------- */
+    addBlock('banner');
   </script>
 </body>
 </html>
