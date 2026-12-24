@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Big-Writing Monthly Calendar — Journal Studio</title>
-  <link rel="stylesheet" href="shared.css?v=5">
+  <link rel="stylesheet" href="shared.css?v=6">
   <style>
     .cal-controls-inline {
       display: inline-flex;
@@ -27,10 +27,79 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       font-size: 11.5px;
       font-weight: 700;
       color: #374151;
       cursor: pointer;
+    }
+
+    /* Side-by-Side Spread Preview Container */
+    .spread-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .spread-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .spread-page-card {
+      position: relative;
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 4px;
+      border: 3px solid transparent;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .spread-page-card.active-print {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .spread-badge {
+      position: absolute;
+      top: -11px;
+      left: 12px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      z-index: 10;
+      display: none;
+    }
+
+    .spread-page-card.active-print .spread-badge {
+      display: inline-block;
+    }
+
+    /* Scaled preview sizing inside the side-by-side spread */
+    .mini-viewport {
+      position: relative;
+      overflow: hidden;
+      width: 310px;
+      height: 440px;
+    }
+
+    .mini-scaler {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 148mm;
+      height: 210mm;
+      transform-origin: top left;
+      background: #ffffff;
     }
 
     /* Full-Height Calendar Grid */
@@ -85,12 +154,6 @@
       opacity: 0.35;
     }
 
-    .cal-date-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
     .cal-date-num {
       font-size: 9.5pt;
       font-weight: 800;
@@ -106,7 +169,6 @@
       flex: 1;
     }
 
-    /* Optional tiny bottom habits bar (Morning/Night Tooth + Mood) */
     .cal-habit-strip {
       display: none;
       align-items: center;
@@ -136,7 +198,6 @@
       display: inline-block;
     }
 
-    /* Right Page Notes / Goals Sidebar Column */
     .cal-notes-col {
       grid-column: 4;
       grid-row: 2 / -1;
@@ -162,6 +223,42 @@
       padding: 1.2mm;
       border-bottom: 0.6pt solid var(--rule-line);
     }
+
+    /* Print ONLY the active highlighted page at exact 148mm x 210mm */
+    @media print {
+      .spread-row {
+        display: block !important;
+        gap: 0 !important;
+      }
+
+      .spread-page-card {
+        display: none !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+
+      .spread-page-card.active-print {
+        display: block !important;
+      }
+
+      .spread-badge {
+        display: none !important;
+      }
+
+      .mini-viewport {
+        width: 148mm !important;
+        height: 210mm !important;
+        overflow: visible !important;
+      }
+
+      .mini-scaler {
+        position: static !important;
+        transform: none !important;
+        width: 148mm !important;
+        height: 210mm !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -178,7 +275,7 @@
 
     <div class="vibe-controls">
       <div class="vibe-field">
-        <label for="side-select">Spread Page</label>
+        <label for="side-select">Page to Print</label>
         <select id="side-select">
           <option value="left">Left Page (Sun – Wed)</option>
           <option value="right">Right Page (Thu – Sat + Notes)</option>
@@ -214,20 +311,48 @@
     </div>
   </header>
 
-  <main class="workspace">
-    <div class="preview-viewport" id="preview-viewport">
-      <div class="preview-container" id="preview-container">
-        <div class="sheet layout-left show-habits" id="sheet">
-          <div class="sheet-header">
-            <div class="sheet-title-group">
-              <div class="doodle-corner" data-doodle-slot="corner"></div>
-              <div class="sheet-title" id="cal-title">January 2027</div>
-            </div>
-            <div class="sheet-subtitle" id="cal-subtitle">Sun – Wed</div>
-          </div>
+  <main class="workspace" style="max-width: 1180px;">
+    <div class="spread-wrapper">
+      <div class="spread-row">
 
-          <div class="cal-grid" id="cal-grid"></div>
+        <!-- Left Page -->
+        <div class="spread-page-card active-print" id="card-left" title="Click to select Left Page for printing">
+          <span class="spread-badge">Selected to Print</span>
+          <div class="mini-viewport">
+            <div class="mini-scaler" id="scaler-left">
+              <div class="sheet layout-left show-habits" id="sheet-left">
+                <div class="sheet-header">
+                  <div class="sheet-title-group">
+                    <div class="doodle-corner" data-doodle-slot="corner"></div>
+                    <div class="sheet-title" id="cal-title-left">December 2026</div>
+                  </div>
+                  <div class="sheet-subtitle">Sun – Wed</div>
+                </div>
+                <div class="cal-grid" id="cal-grid-left"></div>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <!-- Right Page -->
+        <div class="spread-page-card" id="card-right" title="Click to select Right Page for printing">
+          <span class="spread-badge">Selected to Print</span>
+          <div class="mini-viewport">
+            <div class="mini-scaler" id="scaler-right">
+              <div class="sheet layout-right show-habits" id="sheet-right">
+                <div class="sheet-header">
+                  <div class="sheet-title-group">
+                    <div class="doodle-corner" data-doodle-slot="corner"></div>
+                    <div class="sheet-title" id="cal-title-right">December 2026</div>
+                  </div>
+                  <div class="sheet-subtitle">Thu – Sat &amp; Notes</div>
+                </div>
+                <div class="cal-grid" id="cal-grid-right"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -259,7 +384,7 @@
   </main>
 
   <script src="vibes.js?v=2"></script>
-  <script src="shared.js?v=5"></script>
+  <script src="shared.js?v=6"></script>
   <script>
     const months = [
       "January", "February", "March", "April", "May", "June",
@@ -269,11 +394,17 @@
     const monthSelect = document.getElementById("month-select");
     const yearSelect = document.getElementById("year-select");
     const sideSelect = document.getElementById("side-select");
+    const evenCheckbox = document.getElementById("even-margins-checkbox");
     const habitsToggle = document.getElementById("habits-toggle");
-    const calTitle = document.getElementById("cal-title");
-    const calSubtitle = document.getElementById("cal-subtitle");
-    const calGrid = document.getElementById("cal-grid");
-    const sheet = document.getElementById("sheet");
+
+    const cardLeft = document.getElementById("card-left");
+    const cardRight = document.getElementById("card-right");
+    const sheetLeft = document.getElementById("sheet-left");
+    const sheetRight = document.getElementById("sheet-right");
+    const gridLeft = document.getElementById("cal-grid-left");
+    const gridRight = document.getElementById("cal-grid-right");
+    const titleLeft = document.getElementById("cal-title-left");
+    const titleRight = document.getElementById("cal-title-right");
 
     const now = new Date();
     months.forEach((m, idx) => {
@@ -292,36 +423,55 @@
       yearSelect.appendChild(opt);
     }
 
-    let currentSide = "left";
+    function scaleSpreadPreviews() {
+      const scalerL = document.getElementById("scaler-left");
+      const scalerR = document.getElementById("scaler-right");
+      const natW = scalerL.offsetWidth;
+      const natH = scalerL.offsetHeight;
+      if (!natW || !natH) return;
 
-    function renderCalendar() {
-      const year = parseInt(yearSelect.value, 10) || now.getFullYear();
-      const month = parseInt(monthSelect.value, 10);
-      const safeMonth = isNaN(month) ? now.getMonth() : month;
+      const targetW = window.innerWidth >= 860 ? 310 : Math.min(window.innerWidth - 36, 360);
+      const scale = targetW / natW;
+      const targetH = Math.round(natH * scale);
 
-      const firstDay = new Date(year, safeMonth, 1).getDay(); // 0=Sun..6=Sat
-      const totalDays = new Date(year, safeMonth + 1, 0).getDate();
+      [scalerL, scalerR].forEach((sc) => {
+        sc.style.transform = `scale(${scale})`;
+        sc.parentElement.style.width = `${Math.round(natW * scale)}px`;
+        sc.parentElement.style.height = `${targetH}px`;
+      });
+    }
+
+    function syncActiveCard() {
+      const side = sideSelect.value;
+      cardLeft.classList.toggle("active-print", side === "left");
+      cardRight.classList.toggle("active-print", side === "right");
+
+      const even = evenCheckbox.checked;
+      sheetLeft.classList.remove("layout-left", "layout-right", "layout-even");
+      sheetRight.classList.remove("layout-left", "layout-right", "layout-even");
+      if (even) {
+        sheetLeft.classList.add("layout-even");
+        sheetRight.classList.add("layout-even");
+      } else {
+        sheetLeft.classList.add("layout-left");
+        sheetRight.classList.add("layout-right");
+      }
+    }
+
+    function buildHalfGrid(container, headers, dayStart, dayEnd, year, month, isRight) {
+      const firstDay = new Date(year, month, 1).getDay();
+      const totalDays = new Date(year, month + 1, 0).getDate();
       const numWeeks = Math.ceil((firstDay + totalDays) / 7);
 
-      calTitle.textContent = `${months[safeMonth]} ${year}`;
-      calSubtitle.textContent = currentSide === "right" ? "Thu – Sat & Notes" : "Sun – Wed";
-
-      calGrid.classList.toggle("weeks-6", numWeeks === 6);
-      calGrid.innerHTML = "";
-
-      const headers = currentSide === "left"
-        ? [{ label: "Sun", wk: true }, { label: "Mon", wk: false }, { label: "Tue", wk: false }, { label: "Wed", wk: false }]
-        : [{ label: "Thu", wk: false }, { label: "Fri", wk: false }, { label: "Sat", wk: true }, { label: "Notes / Goals", wk: false }];
+      container.classList.toggle("weeks-6", numWeeks === 6);
+      container.innerHTML = "";
 
       headers.forEach((h) => {
         const div = document.createElement("div");
         div.className = `cal-dow ${h.wk ? "weekend" : ""}`;
         div.textContent = h.label;
-        calGrid.appendChild(div);
+        container.appendChild(div);
       });
-
-      const dayStart = currentSide === "left" ? 0 : 4;
-      const dayEnd = currentSide === "left" ? 3 : 6;
 
       for (let w = 0; w < numWeeks; w++) {
         for (let d = dayStart; d <= dayEnd; d++) {
@@ -334,9 +484,7 @@
 
           if (isValid) {
             cell.innerHTML = `
-              <div class="cal-date-top">
-                <span class="cal-date-num">${dayNum}</span>
-              </div>
+              <div class="cal-date-num">${dayNum}</div>
               <div class="cal-write-space"></div>
               <div class="cal-habit-strip">
                 <span class="cal-habit-dots" title="Brush Teeth AM / PM">
@@ -346,35 +494,64 @@
               </div>
             `;
           }
-          calGrid.appendChild(cell);
+          container.appendChild(cell);
         }
       }
 
-      if (currentSide === "right") {
+      if (isRight) {
         const notesCol = document.createElement("div");
         notesCol.className = "cal-notes-col";
         notesCol.innerHTML = `<div class="cal-notes-head">Goals &amp; Reminders</div>`;
-        calGrid.appendChild(notesCol);
+        container.appendChild(notesCol);
       }
     }
 
+    function renderSpread() {
+      const year = parseInt(yearSelect.value, 10) || now.getFullYear();
+      const month = parseInt(monthSelect.value, 10);
+      const safeMonth = isNaN(month) ? now.getMonth() : month;
+
+      const label = `${months[safeMonth]} ${year}`;
+      titleLeft.textContent = label;
+      titleRight.textContent = label;
+
+      buildHalfGrid(
+        gridLeft,
+        [{ label: "Sun", wk: true }, { label: "Mon", wk: false }, { label: "Tue", wk: false }, { label: "Wed", wk: false }],
+        0, 3, year, safeMonth, false
+      );
+      buildHalfGrid(
+        gridRight,
+        [{ label: "Thu", wk: false }, { label: "Fri", wk: false }, { label: "Sat", wk: true }, { label: "Notes / Goals", wk: false }],
+        4, 6, year, safeMonth, true
+      );
+
+      syncActiveCard();
+    }
+
+    cardLeft.addEventListener("click", () => {
+      sideSelect.value = "left";
+      sideSelect.dispatchEvent(new Event("change"));
+    });
+    cardRight.addEventListener("click", () => {
+      sideSelect.value = "right";
+      sideSelect.dispatchEvent(new Event("change"));
+    });
+
     habitsToggle.addEventListener("change", () => {
-      sheet.classList.toggle("show-habits", habitsToggle.checked);
-    });
-    monthSelect.addEventListener("change", renderCalendar);
-    yearSelect.addEventListener("change", renderCalendar);
-    sideSelect.addEventListener("change", () => {
-      currentSide = sideSelect.value;
-      renderCalendar();
+      sheetLeft.classList.toggle("show-habits", habitsToggle.checked);
+      sheetRight.classList.toggle("show-habits", habitsToggle.checked);
     });
 
-    window.addEventListener("bujo:vibechange", (e) => {
-      currentSide = (e.detail && e.detail.pageSide) ? e.detail.pageSide : sideSelect.value;
-      renderCalendar();
-    });
+    monthSelect.addEventListener("change", renderSpread);
+    yearSelect.addEventListener("change", renderSpread);
+    evenCheckbox.addEventListener("change", syncActiveCard);
 
-    // Always render immediately so the sheet is never blank
-    renderCalendar();
+    window.addEventListener("bujo:vibechange", syncActiveCard);
+    window.addEventListener("resize", scaleSpreadPreviews);
+
+    renderSpread();
+    scaleSpreadPreviews();
 
     if (window.JournalStudio && typeof window.JournalStudio.init === "function") {
       window.JournalStudio.init({ defaultSide: "left" });
