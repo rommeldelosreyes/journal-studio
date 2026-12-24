@@ -39,17 +39,6 @@
       color: #374151;
     }
 
-    .cal-tracker-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #374151;
-      cursor: pointer;
-    }
-
     /* Side-by-Side Spread Preview Container */
     .spread-wrapper {
       display: flex;
@@ -155,7 +144,7 @@
       padding: 1mm 1.2mm;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
       background-color: #ffffff;
       overflow: hidden;
     }
@@ -179,39 +168,6 @@
 
     .cal-cell.weekend .cal-date-num {
       color: var(--accent-ink);
-    }
-
-    .cal-write-space {
-      flex: 1;
-    }
-
-    .cal-habit-strip {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 0.45pt dashed var(--rule-line);
-      padding-top: 0.8mm;
-      font-size: 6pt;
-      color: var(--accent-ink);
-      font-weight: 700;
-    }
-
-    .show-habits .cal-habit-strip {
-      display: flex;
-    }
-
-    .cal-habit-dots {
-      display: inline-flex;
-      gap: 1.2mm;
-      align-items: center;
-    }
-
-    .tooth-box {
-      width: 2.6mm;
-      height: 2.6mm;
-      border: 0.55pt solid var(--accent-ink);
-      border-radius: 1px;
-      display: inline-block;
     }
 
     .cal-notes-col {
@@ -322,10 +278,6 @@
         </label>
         <select id="month-select" aria-label="Month"></select>
         <select id="year-select" aria-label="Year"></select>
-        <label class="cal-tracker-toggle">
-          <input type="checkbox" id="habits-toggle" checked>
-          Show Teeth &amp; Mood icons
-        </label>
       </div>
     </div>
   </header>
@@ -339,7 +291,7 @@
           <span class="spread-badge">Selected to Print</span>
           <div class="mini-viewport">
             <div class="mini-scaler" id="scaler-left">
-              <div class="sheet layout-left show-habits" id="sheet-left">
+              <div class="sheet layout-left" id="sheet-left">
                 <div class="sheet-header">
                   <div class="sheet-title-group">
                     <div class="doodle-corner" data-doodle-slot="corner"></div>
@@ -358,7 +310,7 @@
           <span class="spread-badge">Selected to Print</span>
           <div class="mini-viewport">
             <div class="mini-scaler" id="scaler-right">
-              <div class="sheet layout-right show-habits" id="sheet-right">
+              <div class="sheet layout-right" id="sheet-right">
                 <div class="sheet-header">
                   <div class="sheet-title-group">
                     <div class="doodle-corner" data-doodle-slot="corner"></div>
@@ -415,7 +367,6 @@
     const yearSelect = document.getElementById("year-select");
     const sideSelect = document.getElementById("side-select");
     const feedSelect = document.getElementById("feed-select");
-    const habitsToggle = document.getElementById("habits-toggle");
 
     const cardLeft = document.getElementById("card-left");
     const cardRight = document.getElementById("card-right");
@@ -433,7 +384,6 @@
     const visualHoles = document.getElementById("visual-holes");
     const trayInstructions = document.getElementById("tray-instructions");
 
-    // Restore last chosen input feed
     const savedFeed = localStorage.getItem(FEED_PREF_KEY);
     if (savedFeed === "rear" || savedFeed === "tray") {
       feedSelect.value = savedFeed;
@@ -480,26 +430,26 @@
 
       if (feed === "rear") {
         guideHeader.textContent = "Rear Manual Feed Guide";
-        guideModel.textContent = "Brother DCP-T730DW (Single Sheet Slot)";
+        guideModel.textContent = "Brother DCP-T730DW (View from Behind Printer)";
         feedDirection.textContent = "▼ TOP FEEDS IN DOWNWARD ▼";
         paperFaceText.innerHTML = `PRINT SIDE<br><strong>FACE UP</strong>`;
 
         if (side === "right") {
-          visualHoles.className = "punch-hole-column holes-left";
+          visualHoles.className = "punch-hole-column holes-right";
           trayInstructions.innerHTML = `
             For <strong>Right Page (Rear Slot)</strong>:<br>
-            1. Insert <strong>1 sheet</strong> into the back slot.<br>
-            2. Print side faces <strong>UP</strong> (toward you).<br>
-            3. Punched holes go on the <strong>LEFT</strong> edge.<br>
+            1. Stand <strong>behind</strong> the printer.<br>
+            2. Insert <strong>1 sheet</strong> with print side <strong>FACE UP</strong>.<br>
+            3. Punched holes go on your <strong>RIGHT</strong> edge.<br>
             4. Slide paper guides snug against A5 edges.
           `;
         } else {
-          visualHoles.className = "punch-hole-column holes-right";
+          visualHoles.className = "punch-hole-column holes-left";
           trayInstructions.innerHTML = `
             For <strong>Left Page (Rear Slot)</strong>:<br>
-            1. Insert <strong>1 sheet</strong> into the back slot.<br>
-            2. Print side faces <strong>UP</strong> (toward you).<br>
-            3. Punched holes go on the <strong>RIGHT</strong> edge.<br>
+            1. Stand <strong>behind</strong> the printer.<br>
+            2. Insert <strong>1 sheet</strong> with print side <strong>FACE UP</strong>.<br>
+            3. Punched holes go on your <strong>LEFT</strong> edge.<br>
             4. Slide paper guides snug against A5 edges.
           `;
         }
@@ -534,7 +484,6 @@
       cardLeft.classList.toggle("active-print", side === "left");
       cardRight.classList.toggle("active-print", side === "right");
 
-      // Keep exact asymmetric gutters (8mm outer / 13.5mm inner)
       sheetLeft.classList.remove("layout-right", "layout-even");
       sheetLeft.classList.add("layout-left");
 
@@ -569,16 +518,7 @@
           cell.className = `cal-cell ${isValid ? "" : "empty"} ${isWeekend ? "weekend" : ""}`;
 
           if (isValid) {
-            cell.innerHTML = `
-              <div class="cal-date-num">${dayNum}</div>
-              <div class="cal-write-space"></div>
-              <div class="cal-habit-strip">
-                <span class="cal-habit-dots" title="Brush Teeth AM / PM">
-                  AM<span class="tooth-box"></span> PM<span class="tooth-box"></span>
-                </span>
-                <span>○</span>
-              </div>
-            `;
+            cell.innerHTML = `<div class="cal-date-num">${dayNum}</div>`;
           }
           container.appendChild(cell);
         }
@@ -629,11 +569,6 @@
       updateTrayGuide();
     });
 
-    habitsToggle.addEventListener("change", () => {
-      sheetLeft.classList.toggle("show-habits", habitsToggle.checked);
-      sheetRight.classList.toggle("show-habits", habitsToggle.checked);
-    });
-
     monthSelect.addEventListener("change", renderSpread);
     yearSelect.addEventListener("change", renderSpread);
 
@@ -646,7 +581,6 @@
     if (window.JournalStudio && typeof window.JournalStudio.init === "function") {
       window.JournalStudio.init({ defaultSide: "left" });
     }
-    // Re-apply feed guide after shared.js initializes
     updateTrayGuide();
   </script>
 </body>
