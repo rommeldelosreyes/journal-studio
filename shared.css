@@ -271,7 +271,6 @@ body {
   overflow: hidden;
 }
 
-/* Keep sheet content above the faint watermark backdrop */
 .sheet > *:not(.sheet-theme-backdrop) {
   position: relative;
   z-index: 1;
@@ -302,13 +301,11 @@ body {
   display: block;
 }
 
-/* Let theme backdrop peek softly through writing/tracker boxes */
+/* Clean solid white backgrounds on boxes */
 .sheet .mood-cell,
 .sheet .ref-box,
-.sheet .ref-dotgrid,
-.sheet .cal-cell,
-.sheet .cal-notes-col {
-  background-color: rgba(255, 255, 255, 0.72) !important;
+.sheet .cal-cell {
+  background-color: #ffffff !important;
 }
 
 /* Left Page: 8mm Left Outer, 13.5mm Right Inner (Binder Holes) */
@@ -538,13 +535,13 @@ body {
   }
 }
 
-/* True Vector 5mm Dot Grid (replaces blurry/stretched radial-gradient in print) */
+/* True 5mm Dot Grid using pixel SVG tile (18.9px = 5mm at 96 DPI) */
 .sheet .cal-notes-col,
 .sheet .ref-dotgrid,
 .sheet .ab-doodle-box {
-  background-color: rgba(255, 255, 255, 0.72) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5mm' height='5mm' viewBox='0 0 5 5'%3E%3Ccircle cx='2.5' cy='2.5' r='0.22' fill='%239ca3af'/%3E%3C/svg%3E") !important;
-  background-size: 5mm 5mm !important;
+  background-color: #ffffff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19' viewBox='0 0 19 19'%3E%3Ccircle cx='9.5' cy='9.5' r='0.9' fill='%239ca3af'/%3E%3C/svg%3E") !important;
+  background-size: 18.9px 18.9px !important;
   background-position: 0 0 !important;
   background-repeat: repeat !important;
 }
