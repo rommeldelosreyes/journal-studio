@@ -154,10 +154,10 @@ window.BUJO_VIBES = {
       id: "cinnamoroll-sky",
       label: "Cinnamoroll Sky ☁️",
       headerUrl: "assets/cinnamoroll-sky-header-01.jpeg",
-      backdropUrl: "assets/cinnamoroll-sky-backdrop-01.jpeg",
+      backdropUrl: "",
       backdropPosition: "bottom right",
-      backdropSize: "62%",
-      backdropOpacity: 0.35
+      backdropSize: "55%",
+      backdropOpacity: 0
     }
   ]
 };
